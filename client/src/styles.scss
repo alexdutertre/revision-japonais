@@ -1,0 +1,140 @@
+// Apparence reprise de l'artefact « Révision de grammaire japonaise » :
+// cartes, puces, thème clair ou sombre selon le système.
+:root {
+  --bg: #faf8f4; --fg: #1f1d1a; --mut: #6f6a62; --card: #fff; --bd: #e3ded4; --ac: #b8322a;
+  --ok: #2f7d4f; --okb: #e5f3ea; --ko: #b8322a; --kob: #fbe7e5;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614; --fg: #efebe4; --mut: #a39d93; --card: #211f1c; --bd: #38342e; --ac: #e8685e;
+    --ok: #6cc58c; --okb: #1d3226; --ko: #e8685e; --kob: #3a1f1c;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.5 "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+main, .page { display: block; max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+.page.large { max-width: 980px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 22px 0 8px; color: var(--mut); font-weight: 600; }
+a { color: var(--ac); }
+p.s { color: var(--mut); margin: 0 0 8px; font-size: 14px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid var(--bd); background: var(--card); color: var(--fg); padding: 8px 14px;
+  border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none;
+}
+.chip.on { background: var(--ac); border-color: var(--ac); color: #fff; }
+.chip:disabled { opacity: .5; cursor: default; }
+.sm { padding: 6px 12px; font-size: 13px; }
+
+.btn {
+  display: block; width: 100%; margin-top: 24px; padding: 14px; border: 0; border-radius: 12px;
+  background: var(--ac); color: #fff; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+  text-align: center; text-decoration: none;
+}
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.secondaire { background: var(--card); color: var(--fg); border: 1px solid var(--bd); margin-top: 10px; }
+.btn.danger { background: var(--card); color: var(--ko); border: 1px solid var(--ko); margin-top: 10px; }
+.btn.court { display: inline-block; width: auto; margin-top: 0; padding: 8px 14px; font-size: 14px; }
+
+.card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 18px; margin-top: 14px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--mut); font-size: 13px; }
+.row {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-top: 6px;
+  background: var(--card); border: 1px solid var(--bd); border-radius: 10px; cursor: pointer;
+}
+.row input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.row small { color: var(--mut); }
+.row.uok { border-color: var(--ok); background: var(--okb); }
+.row.uko { border-color: var(--ko); background: var(--kob); }
+
+.o {
+  display: block; width: 100%; text-align: left; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--bd);
+  background: var(--card); color: var(--fg); border-radius: 10px; font: inherit; cursor: pointer;
+}
+.o.ok { background: var(--okb); border-color: var(--ok); }
+.o.ko { background: var(--kob); border-color: var(--ko); }
+.o:disabled { cursor: default; }
+.o.slot { display: inline-block; width: auto; min-width: 96px; margin: 4px; text-align: center; }
+.o.slot.star { border: 2px solid var(--ac); }
+.o.ck { display: inline-block; width: auto; margin: 4px; }
+.fx { display: inline-block; margin: 4px 2px; padding: 10px 2px; font-size: 18px; }
+
+.gchip { display: inline-block; color: #fff; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.psg { white-space: pre-wrap; border: 1px solid var(--bd); border-radius: 10px; padding: 12px; margin: 10px 0; line-height: 1.9; font-size: 16px; }
+.tm { font-weight: 600; }
+.tm.low { color: var(--ko); }
+.bar { height: 5px; background: var(--bd); border-radius: 3px; margin: 8px 0; }
+.bar i { display: block; height: 100%; background: var(--ac); border-radius: 3px; }
+.tag { display: inline-block; font-size: 12px; color: var(--ac); border: 1px solid var(--ac); border-radius: 6px; padding: 1px 7px; margin-bottom: 8px; }
+.q { font-size: 20px; line-height: 1.6; margin: 4px 0 12px; }
+.fb { margin-top: 12px; font-size: 14px; color: var(--mut); }
+.fb b { color: var(--fg); }
+.big { font-size: 44px; font-weight: 700; margin: 6px 0; }
+
+textarea, input.t, select.t, input.champ {
+  width: 100%; padding: 10px 12px; font: inherit; background: var(--card); color: var(--fg);
+  border: 1px solid var(--bd); border-radius: 10px;
+}
+input.t { font-size: 18px; padding: 12px; }
+textarea { min-height: 90px; }
+textarea.ut { font-size: 16px; min-height: 130px; }
+textarea.code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+
+// Formulaires (connexion, compte, administration)
+.form-card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 18px; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+.form-card h2 { margin: 0; color: var(--fg); font-size: 17px; }
+.form-card label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.form-card label.case { flex-direction: row; align-items: center; gap: 8px; font-weight: normal; }
+.form-card .btn { margin-top: 4px; }
+.hint, .optional { color: var(--mut); font-weight: normal; font-size: 13px; }
+.erreur { color: var(--ko); margin: 0; }
+.succes { color: var(--ok); margin: 0; }
+
+details { margin-top: 22px; font-size: 14px; }
+summary { cursor: pointer; color: var(--mut); }
+
+// ---- Conjugaison (contenus HTML générés : furigana, tableaux de formes) ----
+.conj {
+  .s { color: var(--mut); font-size: 14px; }
+  small { display: block; color: var(--mut); font-size: 11px; font-weight: 400; }
+  .fr { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--bd); align-items: center; }
+  .fr:first-of-type { border-top: 0; }
+  .fr b { font-size: 18px; text-align: right; }
+  .fr span { font-size: 14px; }
+  .sc { overflow-x: auto; margin-top: 8px; }
+  table { border-collapse: collapse; font-size: 15px; min-width: 600px; width: 100%; }
+  table.etroit { min-width: 0; }
+  th { font-size: 12px; color: var(--mut); font-weight: 600; text-align: left; padding: 4px 6px; }
+  td { border-top: 1px solid var(--bd); padding: 6px; vertical-align: top; }
+  td.l { font-size: 13px; min-width: 110px; }
+  td.l i { display: block; font-style: normal; color: var(--mut); font-size: 11px; }
+  ruby { ruby-position: over; }
+  rt { font-size: .5em; color: var(--mut); font-weight: 400; letter-spacing: 0; }
+  .big, .fr b, .o, td, .card div, .q { line-height: 1.9; }
+  .gr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+  .gc { padding: 7px 0; border-top: 1px solid var(--bd); }
+  .gc b { font-size: 18px; display: block; line-height: 1.9; }
+  .verbe { font-size: 34px; font-weight: 700; line-height: 1.6; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  u.souligne { text-decoration-color: var(--ac); text-decoration-thickness: 2px; }
+  .trou-ligne { margin: 8px 0; }
+  .trou { border-bottom: 2px solid var(--ac); display: inline-block; min-width: 3em; }
+}
+
+// Écran de choix grammaire / conjugaison
+.choix { display: grid; gap: 14px; margin-top: 18px; }
+.choix a { display: block; text-decoration: none; color: var(--fg); }
+.choix .card:hover { border-color: var(--ac); }
+.choix .kanji { font-size: 40px; color: var(--ac); font-weight: 700; line-height: 1.2; }
+.ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }

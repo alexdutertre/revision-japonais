@@ -1,0 +1,55 @@
+<main class="page large">
+    <h1>Administration</h1>
+    <nav class="chips" aria-label="Sections de l'administration">
+        <a class="chip" routerLink="/admin" routerLinkActive="on" [routerLinkActiveOptions]="{exact: true}">Notions importées</a>
+        <a class="chip" routerLink="/admin/utilisateurs" routerLinkActive="on">Utilisateurs</a>
+    </nav>
+
+    <form class="form-card" (ngSubmit)="importer()">
+        <h2>Importer une fiche PDF</h2>
+        <p class="s">Le serveur lit le titre, le sens, les utilisations et les exemples de la fiche. La notion reste en
+            brouillon : relis-la, vérifie les modèles de phrases proposés, puis publie-la. Réimporter une fiche du
+            même nom et du même niveau met la notion à jour.</p>
+        @if (service() === null) {
+            <p class="erreur">Aucun service de traduction n'est configuré (DEEPL_CLE ou GOOGLE_CLE) : les notions
+                importées n'utiliseront que les exemples de leur fiche, sans phrases générées.</p>
+        } @else if (service()) {
+            <p class="hint">Traduction des phrases générées : {{ service() === 'deepl' ? 'DeepL' : 'Google' }}.</p>
+        }
+        <label>
+            Fiche(s) PDF
+            <input class="champ" type="file" accept="application/pdf,.pdf" multiple (change)="choisir($event)"/>
+        </label>
+        <label>
+            Niveau
+            <select class="t" name="niveau" [(ngModel)]="niveau">
+                @for (n of niveaux; track n) { <option [value]="n">{{ n }}</option> }
+            </select>
+        </label>
+        @if (erreur()) {
+            <p class="erreur" role="alert">{{ erreur() }}</p>
+        }
+        @for (m of messages(); track $index) {
+            <p class="hint">{{ m }}</p>
+        }
+        <button type="submit" class="btn" [disabled]="enCours()">{{ enCours() ? 'Import…' : 'Importer' }}</button>
+    </form>
+
+    <h2>Notions importées ({{ notions().length }})</h2>
+    @for (n of notions(); track n.id) {
+        <a class="row notion" [routerLink]="['/admin/notion', n.id]">
+            <span class="niveau">{{ n.niveau }}</span>
+            <span class="corps"><b>{{ n.nom }}</b>
+                <span class="gchip" [style.background]="n.publiee ? '#2f9e5e' : '#8a8378'">{{ n.publiee ? 'Publiée' : 'Brouillon' }}</span>
+                <br><small>{{ n.sens }}</small>
+                <br><small>{{ n.utilisations.length }} utilisation(s) · {{ n.exemples.length }} exemple(s) ·
+                    {{ n.modeles.length }} modèle(s){{ n.fichier ? ' · ' + n.fichier : '' }}</small>
+                @if (doublon(n)) {
+                    <br><small class="erreur">⚠ Une notion d'origine porte déjà ce nom : c'est elle qui est posée.</small>
+                }
+            </span>
+        </a>
+    } @empty {
+        <p class="s">Aucune notion importée pour l'instant.</p>
+    }
+</main>

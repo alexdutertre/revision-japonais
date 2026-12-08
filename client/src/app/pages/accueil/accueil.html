@@ -1,0 +1,107 @@
+<main>
+    @if (rev.erreur()) {
+        <p class="erreur">{{ rev.erreur() }}</p>
+    } @else if (!rev.pret()) {
+        <p class="s">Chargement…</p>
+    } @else {
+        <h1>文法 · Révision de grammaire</h1>
+        <p class="s">{{ nbToutes() }} notions au total · {{ nbActives() }} sélectionnées · phrases générées au hasard,
+            notions mélangées.</p>
+
+        <div class="card">
+            <b>🧠 Révision espacée (type Anki)</b>
+            <div class="fb">Chaque notion est testée par plusieurs questions de difficulté croissante (★ à ★★★),
+                mélangées avec celles des autres notions. À la fin, elle est notée « À revoir », « Difficile »,
+                « Correct » ou « Facile », et sa prochaine révision est planifiée.</div>
+            <div class="fb">
+                @if (rienAReviser()) {
+                    Rien à revoir pour le moment. Tu peux lancer une séance quand même avec « Réviser quand même ».
+                } @else {
+                    À revoir maintenant : <b>{{ anki().aRevoir.length }}</b> · Nouvelles notions disponibles :
+                    <b>{{ anki().nouvelles.length }}</b> ({{ r().an || 5 }} par séance) · Déjà étudiées :
+                    <b>{{ anki().vues.length }}</b>
+                }
+            </div>
+            <div class="chips" style="margin-top:8px">
+                <button class="chip sm" (click)="anki_()">▶ Commencer la séance</button>
+                <button class="chip sm" (click)="anki_(true)">Réviser quand même</button>
+                <a class="chip sm" routerLink="/grammaire/progression">📈 Progression</a>
+            </div>
+            <div class="fb">Nouvelles notions par séance :</div>
+            <div class="chips">
+                @for (x of [3, 5, 10]; track x) {
+                    <button class="chip sm" [class.on]="(r().an || 5) === x" (click)="regler('an', x)">{{ x }}</button>
+                }
+            </div>
+            <div class="fb">Notions à revoir au maximum par séance :</div>
+            <div class="chips">
+                @for (x of [5, 10, 20]; track x) {
+                    <button class="chip sm" [class.on]="(r().am || 10) === x" (click)="regler('am', x)">{{ x }}</button>
+                }
+            </div>
+        </div>
+
+        <h2>Niveaux</h2>
+        <div class="chips">
+            @for (n of niveaux; track n) {
+                <button class="chip" [class.on]="r().lv.includes(n)" (click)="basculerNiveau(n)">{{ n }}</button>
+            }
+        </div>
+
+        <h2>Notions</h2>
+        <a class="btn secondaire" style="margin-top:0" routerLink="/grammaire/notions">📚 Choisir les notions ({{ nbActives() }}
+            sélectionnées sur {{ nbToutes() }}) →</a>
+
+        <h2>Types de questions</h2>
+        <div class="chips">
+            @for (t of types; track t.k) {
+                <button class="chip" [class.on]="r().ty.includes(t.k)" (click)="basculerType(t.k)">{{ t.nom }}</button>
+            }
+        </div>
+        <div class="chips" style="margin-top:8px">
+            <button class="chip sm" (click)="examen()">🎓 Mode examen JLPT (trou, ordre, texte)</button>
+            <button class="chip sm" (click)="aucun()">Tout décocher</button>
+            <button class="chip sm" (click)="tous()">Tout cocher</button>
+        </div>
+
+        <h2>Réponse pour Thème / Version / Utilisations</h2>
+        <div class="chips">
+            @for (m of modes; track m[0]) {
+                <button class="chip" [class.on]="(r().mode || 'mix') === m[0]" (click)="regler('mode', m[0])">{{ m[1] }}</button>
+            }
+        </div>
+
+        <h2>Mode</h2>
+        <div class="chips">
+            <button class="chip" [class.on]="!r().inf" (click)="regler('inf', false)">Série</button>
+            <button class="chip" [class.on]="!!r().inf" (click)="regler('inf', true)">Infini (bouton Arrêter)</button>
+        </div>
+
+        @if (!r().inf) {
+            <h2>Nombre de questions</h2>
+            <div class="chips">
+                @for (x of [5, 10, 20, 40]; track x) {
+                    <button class="chip" [class.on]="r().n === x" (click)="regler('n', x)">{{ x }}</button>
+                }
+            </div>
+        }
+
+        <h2>Temps par question</h2>
+        <div class="chips">
+            @for (t of temps; track t[0]) {
+                <button class="chip" [class.on]="(r().tm || 0) === t[0]" (click)="regler('tm', t[0])">{{ t[1] }}</button>
+            }
+        </div>
+        @if (r().tm) {
+            <p class="s" style="margin-top:6px">Pas de limite pour la compréhension de texte.</p>
+        }
+
+        @if (nbActives() < 4) {
+            <p class="s" style="margin-top:14px">Il faut au moins 4 notions sélectionnées.</p>
+        }
+        @if (!r().ty.length) {
+            <p class="s" style="margin-top:14px">Choisis au moins un type de question.</p>
+        }
+        <button class="btn" (click)="commencer()" [disabled]="nbActives() < 4 || !r().ty.length">Commencer</button>
+    }
+</main>

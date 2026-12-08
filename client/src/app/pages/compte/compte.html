@@ -1,0 +1,31 @@
+<main>
+    <h1>Mon compte</h1>
+    <p class="s">Connecté en tant que {{ auth.utilisateur()?.nom }}</p>
+
+    <form class="form-card" (ngSubmit)="valider()">
+        <h2>Changer le mot de passe</h2>
+        <!-- Aide les gestionnaires de mots de passe à associer le bon compte -->
+        <input type="text" name="nom" autocomplete="username" [value]="auth.utilisateur()?.nom ?? ''" hidden readonly/>
+        <label>
+            Mot de passe actuel
+            <input class="champ" name="ancien" type="password" [(ngModel)]="ancien" autocomplete="current-password" required/>
+        </label>
+        <label>
+            <span>Nouveau mot de passe <span class="hint">(8 caractères minimum)</span></span>
+            <input class="champ" name="nouveau" type="password" [(ngModel)]="nouveau" autocomplete="new-password" required/>
+        </label>
+        <label>
+            Confirmer le nouveau mot de passe
+            <input class="champ" name="confirmation" type="password" [(ngModel)]="confirmation" autocomplete="new-password" required/>
+        </label>
+        @if (erreur()) {
+            <p class="erreur">{{ erreur() }}</p>
+        }
+        @if (succes()) {
+            <p class="succes">{{ succes() }}</p>
+        }
+        <button type="submit" class="btn" [disabled]="enCours()">
+            {{ enCours() ? 'Modification…' : 'Changer le mot de passe' }}
+        </button>
+    </form>
+</main>

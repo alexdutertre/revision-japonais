@@ -1,0 +1,26 @@
+<main class="conj">
+    <app-conj-onglets/>
+    <app-conj-verbe/>
+    <div class="card"><b>Comment choisir le ton ? Trois questions</b>
+        <ul>
+            <li><b>Qui fait l’action ?</b> L’autre (client, supérieur, professeur) → <b>honorifique 尊敬語</b>. Moi ou mon
+                groupe (ma famille, mon entreprise face à un client) → <b>humble 謙譲語</b>.</li>
+            <li><b>À qui je parle ?</b> Un ami → familier. Quelqu’un que je ne connais pas bien → poli (です・ます). Les
+                honorifiques et humbles se terminent <i>toujours</i> en ます.</li>
+            <li><b>Dedans ou dehors (内・外) ?</b> Face à un client, mon propre chef est « dedans » : j’utilise l’humble
+                pour lui aussi.</li>
+        </ul>
+        <span class="s">Ne jamais honorer sa propre action, ni rabaisser celle de l’autre. Un verbe spécial (召し上がる,
+            いただく…) est préféré au modèle régulier お〜になる／お〜する quand il existe.</span>
+    </div>
+    <div class="sc" [innerHTML]="tableau()"></div>
+    <div class="card"><b>Repères familiers</b>
+        <ul>
+            <li>Contractions orales : ている→てる, てしまう→ちゃう／じゃう, ておく→とく, ては→ちゃ.</li>
+            <li>Particules finales : よ, ね, な (plutôt masculin), わ (plutôt féminin ou doux).</li>
+            <li>Impératif 命令形 et 禁止 : très brusques, réservés aux amis proches, aux panneaux ou à la colère. Pour
+                demander poliment : てください, お〜ください.</li>
+            <li>〜ていただけませんか : demande très polie (« pourriez-vous… ? »).</li>
+        </ul>
+    </div>
+</main>

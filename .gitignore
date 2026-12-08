@@ -1,0 +1,26 @@
+# Front
+/client/dist
+/client/.angular
+/client/out-tsc
+/client/coverage
+node_modules
+
+# Serveur
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+# Données de l'application (comptes, notions importées, progression) : jamais dans git
+server/data/*.db
+server/data/sauvegardes/
+*.db-wal
+*.db-shm
+
+# Clés de traduction
+.env
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

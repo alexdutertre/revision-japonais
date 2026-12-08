@@ -1,0 +1,124 @@
+<main class="conj">
+    <app-conj-onglets/>
+    @if (conj.erreur()) {
+        <p class="erreur">{{ conj.erreur() }}</p>
+    } @else if (!conj.pret()) {
+        <p class="s">Chargement…</p>
+    } @else {
+        <p class="s">{{ nbVerbes }} verbes disponibles · {{ nbPool() }} dans la sélection (sens en français quand
+            JMdict en a un, sinon en anglais).</p>
+
+        <div class="card">
+            <b>🧠 Révision espacée (type Anki)</b>
+            <div class="s">Chaque forme verbale (passé poli, forme en て, potentiel…) est testée par 4 questions de
+                difficulté croissante (★ reconnaître la forme, ★★ choisir la bonne conjugaison, ★★★ l’écrire),
+                mélangées avec celles des autres formes. À la fin, chaque forme est notée « À revoir », « Difficile »,
+                « Correct » ou « Facile », et sa prochaine révision est planifiée. Les formes proposées suivent les
+                familles cochées plus bas.</div>
+            <div class="s" style="margin-top:6px">
+                @if (message()) { {{ message() }} } @else {
+                    À revoir maintenant : <b>{{ anki().aRevoir.length }}</b> · Nouvelles formes disponibles :
+                    <b>{{ anki().nouvelles.length }}</b> ({{ r().an || 5 }} par séance) · Déjà étudiées :
+                    <b>{{ anki().vues.length }}</b>
+                }
+            </div>
+            <div class="chips">
+                <button class="chip sm" (click)="anki_()">▶ Commencer la séance</button>
+                <button class="chip sm" (click)="anki_(true)">Réviser quand même</button>
+            </div>
+            <div class="s">Nouvelles formes par séance :</div>
+            <div class="chips">
+                @for (x of [3, 5, 10]; track x) {
+                    <button class="chip sm" [class.on]="(r().an || 5) === x" (click)="set('an', x)">{{ x }}</button>
+                }
+            </div>
+            <div class="s">Formes à revoir au maximum par séance :</div>
+            <div class="chips">
+                @for (x of [5, 10, 20]; track x) {
+                    <button class="chip sm" [class.on]="(r().am || 10) === x" (click)="set('am', x)">{{ x }}</button>
+                }
+            </div>
+        </div>
+
+        <h2>Source des verbes</h2>
+        <div class="chips">
+            <button class="chip" [class.on]="r().src === 0" (click)="set('src', 0)">Base et paquets JLPT ({{ nbBase }}, en français)</button>
+            <button class="chip" [class.on]="r().src === 1" (click)="set('src', 1)">Courants JMdict</button>
+            <button class="chip" [class.on]="r().src === 2" (click)="set('src', 2)">Tous les verbes JMdict</button>
+            <button class="chip" [class.on]="!!r().cp" (click)="set('cp', r().cp ? 0 : 1)">Composés seulement (追い付く…)</button>
+        </div>
+
+        <h2>Niveau JLPT (paquets Anki)</h2>
+        <div class="chips">
+            @for (l of niveaux; track l) {
+                <button class="chip" [class.on]="r().lv.includes(l)" (click)="conj.basculer('lv', l)">{{ l ? 'N' + l : 'Sans niveau' }}</button>
+            }
+        </div>
+
+        <h2>Groupes</h2>
+        <div class="chips">
+            @for (g of groupes; track g.g) {
+                <button class="chip" [class.on]="r().g.includes(g.g)" (click)="conj.basculer('g', g.g)">{{ g.nom }}</button>
+            }
+            <button class="chip" [class.on]="!!r().sp" (click)="set('sp', r().sp ? 0 : 1)">Seulement verbes à registre spécial</button>
+        </div>
+
+        <h2>Familles de formes (Reconnaître, Conjuguer)</h2>
+        <div class="chips">
+            @for (f of familles; track f) {
+                <button class="chip" [class.on]="r().fam.includes(f)" (click)="conj.basculer('fam', f)">{{ f }}</button>
+            }
+        </div>
+
+        <h2>Types d’exercices</h2>
+        <div class="chips">
+            @for (t of types; track t.k) {
+                <button class="chip" [class.on]="r().ty.includes(t.k)" (click)="conj.basculer('ty', t.k)">{{ t.nom }}</button>
+            }
+        </div>
+        <div class="chips">
+            <button class="chip sm" (click)="set('ty', ['group', 'odd'])">Godan / ichidan</button>
+            <button class="chip sm" (click)="set('ty', ['name', 'form'])">Formes</button>
+            <button class="chip sm" (click)="composes()">Composés</button>
+            <button class="chip sm" (click)="set('ty', ['regid', 'tone', 'version', 'theme'])">Registres et phrases</button>
+            <button class="chip sm" (click)="set('ty', tousLesTypes)">Tout cocher</button>
+        </div>
+
+        <h2>Réponse pour « Conjuguer », Thème et Version</h2>
+        <div class="chips">
+            <button class="chip" [class.on]="r().mode === 'mix'" (click)="set('mode', 'mix')">Mixte</button>
+            <button class="chip" [class.on]="r().mode === 'qcm'" (click)="set('mode', 'qcm')">QCM seulement</button>
+            <button class="chip" [class.on]="r().mode === 'free'" (click)="set('mode', 'free')">Écriture seulement</button>
+        </div>
+
+        <h2>Mode</h2>
+        <div class="chips">
+            <button class="chip" [class.on]="!r().inf" (click)="set('inf', 0)">Série</button>
+            <button class="chip" [class.on]="!!r().inf" (click)="set('inf', 1)">Infini (bouton Arrêter)</button>
+        </div>
+        @if (!r().inf) {
+            <h2>Nombre de questions</h2>
+            <div class="chips">
+                @for (x of [5, 10, 20, 40]; track x) {
+                    <button class="chip" [class.on]="r().n === x" (click)="set('n', x)">{{ x }}</button>
+                }
+            </div>
+        }
+        <h2>Temps par question</h2>
+        <div class="chips">
+            @for (t of [[0, 'Sans limite'], [10, '10 s'], [20, '20 s'], [30, '30 s'], [60, '60 s']]; track t[0]) {
+                <button class="chip" [class.on]="r().tm === t[0]" (click)="set('tm', t[0])">{{ t[1] }}</button>
+            }
+        </div>
+
+        @if (nbPool() < 4) {
+            <p class="s" style="color:var(--ac);margin-top:12px"><b>Il faut au moins 4 verbes sélectionnés</b>
+                ({{ nbPool() }} pour l’instant). Élargis la source ou les groupes, ou décoche « Composés seulement » /
+                « registre spécial ».</p>
+        }
+        <button class="btn" (click)="commencer()" [disabled]="nbPool() < 4 || !r().ty.length">Commencer</button>
+        <p class="s" style="margin-top:12px">Version et Thème : 73 phrases intégrées. Thème : le verbe français souligné
+            indique la forme à écrire en japonais. Version : tu écris en français le verbe japonais souligné, dans la
+            bonne forme.</p>
+    }
+</main>

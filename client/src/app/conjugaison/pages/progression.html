@@ -1,0 +1,37 @@
+<main class="conj">
+    <app-conj-onglets/>
+    @if (!conj.pret()) {
+        <p class="s">Chargement…</p>
+    } @else {
+        @let d = donnees();
+        <div class="chips">
+            <span class="chip">Nouvelles : {{ d.nouvelles }}</span>
+            <span class="chip">À revoir : {{ d.aRevoir }}</span>
+            <span class="chip">En apprentissage : {{ d.apprentissage }}</span>
+            <span class="chip">Jeunes (&lt; 21 j) : {{ d.jeunes }}</span>
+            <span class="chip">Matures (≥ 21 j) : {{ d.matures }}</span>
+        </div>
+        <h2>Calendrier des révisions</h2>
+        @for (c of d.calendrier; track c.jour) {
+            <div class="card"><b>{{ c.jour }}</b> · {{ c.formes.length }} forme(s)
+                <div class="s">{{ c.formes.slice(0, 8).join(' · ') }}{{ c.formes.length > 8 ? ' …' : '' }}</div></div>
+        } @empty {
+            <p class="s">Aucune forme étudiée pour le moment. Lance une séance depuis l’onglet « Réviser ».</p>
+        }
+        @if (d.toutes.length) {
+            <h2>Détail par forme</h2>
+            @for (x of d.toutes; track x.n) {
+                <div class="card">
+                    <div class="ligne"><b>{{ x.n }}</b>
+                        <span class="gchip" [style.background]="NOTES[x.note].couleur">{{ NOTES[x.note].nom }}</span></div>
+                    <div class="s">Intervalle : {{ x.a.iv < 1 ? '< 1 jour' : x.a.iv + ' j' }} · prochaine révision :
+                        {{ quand(x.a.due) }} · facilité {{ x.a.e.toFixed(2) }} · {{ x.a.reps }} réussite(s) d’affilée ·
+                        {{ x.a.lap }} échec(s)</div>
+                    <div class="s">Historique : {{ x.historique }}</div>
+                </div>
+            }
+            <button class="btn secondaire" (click)="reinitialiser()">
+                {{ confirmer() ? 'Confirmer la réinitialisation' : 'Réinitialiser la progression' }}</button>
+        }
+    }
+</main>

@@ -1,0 +1,21 @@
+<nav class="topbar">
+    <a class="logo" routerLink="/" aria-label="Accueil">日本語</a>
+    <ul class="menu">
+        <li><a routerLink="/grammaire" routerLinkActive="active">Grammaire</a></li>
+        <li><a routerLink="/conjugaison" routerLinkActive="active">Conjugaison</a></li>
+        @if (auth.admin()) {
+            <li><a routerLink="/admin" routerLinkActive="active">Administration</a></li>
+        }
+    </ul>
+    <div class="user">
+        <button type="button" class="avatar" [attr.aria-label]="'Menu du compte ' + nom()"
+                [attr.aria-expanded]="menuOuvert()" aria-haspopup="menu" (click)="basculerMenu()">{{ initiale() }}</button>
+        @if (menuOuvert()) {
+            <div class="user-menu" role="menu">
+                <p>Connecté en tant que <strong>{{ nom() }}</strong></p>
+                <a role="menuitem" routerLink="/compte" (click)="menuOuvert.set(false)">Changer le mot de passe</a>
+                <button role="menuitem" type="button" (click)="deconnexion()">Se déconnecter</button>
+            </div>
+        }
+    </div>
+</nav>

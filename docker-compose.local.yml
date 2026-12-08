@@ -1,0 +1,31 @@
+# Essai en local (sans Traefik) : http://localhost:8765 (ou PORT_LOCAL)
+#   docker compose -f docker-compose.local.yml up -d --build
+#   docker exec -it -u japonais revision-japonais-local-server python creer_admin.py TON_NOM
+# Les données restent dans le volume Docker « japonais-local-data ».
+name: revision-japonais-local
+
+services:
+  server:
+    build:
+      context: ./server
+    container_name: revision-japonais-local-server
+    environment:
+      - CORS_ORIGINS=
+      - TRADUCTEUR=${TRADUCTEUR:-deepl}
+      - DEEPL_CLE=${DEEPL_CLE:-}
+      - GOOGLE_CLE=${GOOGLE_CLE:-}
+    volumes:
+      - japonais-local-data:/app/data/
+
+  client:
+    build:
+      context: ./client
+    container_name: revision-japonais-local-client
+    depends_on:
+      - server
+    ports:
+      - "${PORT_LOCAL:-8765}:80"
+
+volumes:
+  japonais-local-data:
+    name: japonais-local_japonais-local-data   # données déjà créées lors des premiers essais

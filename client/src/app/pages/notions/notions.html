@@ -1,0 +1,35 @@
+<main>
+    <div class="top">
+        <a class="chip sm" routerLink="/grammaire">← Retour</a>
+        <span>{{ nbActives() }} / {{ toutes().length }} sélectionnées</span>
+    </div>
+    <h1 style="margin-top:14px">Choisir les notions</h1>
+    <p class="s">Un onglet par niveau. Tes choix sont enregistrés automatiquement.</p>
+
+    <div class="chips">
+        @for (n of niveaux(); track n.l) {
+            <button class="chip" [class.on]="n.l === niveau()" (click)="choisirNiveau(n.l)">
+                {{ n.l }} · {{ n.actives }}/{{ n.total }}{{ n.desactive ? ' ⛔' : '' }}
+            </button>
+        }
+    </div>
+
+    <input class="t" style="margin-top:12px" placeholder="Rechercher dans ce niveau (nom ou sens)…"
+           [ngModel]="recherche()" (ngModelChange)="recherche.set($event)"/>
+    <div class="chips" style="margin-top:10px">
+        <button class="chip sm" (click)="tout(true)">{{ recherche() ? 'Cocher les résultats' : 'Tout cocher (' + niveau() + ')' }}</button>
+        <button class="chip sm" (click)="tout(false)">{{ recherche() ? 'Décocher les résultats' : 'Tout décocher (' + niveau() + ')' }}</button>
+    </div>
+
+    @if (desactive()) {
+        <p class="s" style="margin-top:10px">⛔ Ce niveau est désactivé sur l'écran précédent : ses notions ne seront pas posées.</p>
+    }
+    @for (t of visibles(); track t.n) {
+        <label class="row">
+            <input type="checkbox" [checked]="!exclues().has(t.n)" (change)="cocher(t, $any($event.target).checked)"/>
+            <span><b>{{ t.n }}</b>@if (t.c) { <small> · ajoutée d'une fiche</small> }<br><small>{{ t.s }}</small></span>
+        </label>
+    } @empty {
+        <p class="s" style="margin-top:10px">Aucune notion trouvée.</p>
+    }
+</main>

@@ -1,0 +1,43 @@
+services:
+  server:
+    build:
+      context: ./server
+    container_name: revision-japonais-server
+    environment:
+      - CORS_ORIGINS=
+      # Traduction des phrases générées pour les notions importées (facultatif) :
+      # deepl (clé de l'offre gratuite DeepL API Free) ou google (Cloud Translation).
+      # Les clés se mettent dans un fichier .env à côté de ce fichier (jamais dans git).
+      - TRADUCTEUR=${TRADUCTEUR:-deepl}
+      - DEEPL_CLE=${DEEPL_CLE:-}
+      - GOOGLE_CLE=${GOOGLE_CLE:-}
+    volumes:
+      - /home/alexandre/apps/revision-japonais/data/:/app/data/
+    networks:
+      - proxy
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+    container_name: revision-japonais-client
+    depends_on:
+      - server
+    networks:
+      - proxy
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.revision-japonais-https.tls=true
+      - traefik.http.routers.revision-japonais-https.entrypoints=websecure
+      - traefik.http.routers.revision-japonais-https.rule=Host(`japonais.ezhbasheil.ddnsfree.com`)
+      - traefik.http.routers.revision-japonais-https.tls.certresolver=letsencrypt
+      - traefik.http.services.revision-japonais.loadbalancer.server.port=80
+      - homepage.group=Autres
+      - homepage.name=Révision japonais
+      - homepage.description=Révision de grammaire japonaise
+      - homepage.href=https://japonais.ezhbasheil.ddnsfree.com
+
+networks:
+  proxy:
+    external: true

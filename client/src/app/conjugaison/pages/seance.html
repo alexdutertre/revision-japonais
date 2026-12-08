@@ -1,0 +1,77 @@
+<main class="conj">
+    @if (s(); as s) {
+        @if (!s.fini) {
+            <div class="top">
+                <span>Question {{ s.i + 1 }}{{ conj.infini() ? '' : ' / ' + conj.total() }}</span>
+                <span class="tm" [class.low]="(restant() ?? 99) <= 5">@if (restant() !== null) { ⏱ {{ restant() }} s }</span>
+                <span>Score {{ s.sc }}</span>
+                <button class="chip sm" (click)="arreter()">Arrêter</button>
+            </div>
+            @if (!conj.infini()) {
+                <div class="bar"><i [style.width.%]="s.i / conj.total() * 100"></i></div>
+            }
+            @if (q(); as q) {
+                <div class="card">
+                    <span class="tag">{{ TY[q.t] }}{{ q.w ? ' · difficulté ' + etoiles(q.w) : '' }}</span>
+                    <div class="s" [innerHTML]="q.sub"></div>
+                    <div class="q" [innerHTML]="q.p"></div>
+                    @if (q.o) {
+                        @for (o of q.o; track $index; let k = $index) {
+                            <button class="o" [disabled]="repondu" [class.ok]="repondu && o.ok"
+                                    [class.ko]="repondu && k === choix() && !o.ok" (click)="choisir(k)" [innerHTML]="o.h"></button>
+                        }
+                    } @else {
+                        <input class="t" [(ngModel)]="saisie" [disabled]="etape() !== 'question'" autocomplete="off"
+                               autocapitalize="off" spellcheck="false" (keydown.enter)="!$any($event).isComposing && verifier()"/>
+                        @if (etape() === 'question') {
+                            <button class="btn" style="margin-top:12px" (click)="verifier()">Vérifier</button>
+                        }
+                        @if (etape() === 'comparer') {
+                            <div class="fb">Pas identique à la réponse attendue :<br><span [innerHTML]="q.e"></span></div>
+                            <div class="chips" style="margin-top:12px">
+                                <button class="chip" (click)="compter(true)">Compter juste</button>
+                                <button class="chip" (click)="compter(false)">Compter faux</button>
+                            </div>
+                        }
+                    }
+                    @if (repondu) {
+                        <div class="fb">{{ message() }} <span [innerHTML]="q.e"></span></div>
+                        <button class="btn" style="margin-top:14px" (click)="suivant()">
+                            {{ conj.derniere() ? 'Voir le résultat' : 'Suivant' }}</button>
+                    }
+                </div>
+            }
+        } @else if (resultat(); as r) {
+            <div class="card">
+                <div class="tag">{{ s.anki ? 'Séance terminée' : 'Résultat' }}</div>
+                <div class="big">{{ r.pct }} %</div>
+                @if (s.anki) {
+                    <div class="s">Score pondéré par la difficulté : {{ r.tp }} / {{ r.tw }} points (★ = 1 point, ★★ = 2, ★★★ = 3)</div>
+                } @else {
+                    <div class="s">{{ r.tp }} bonne(s) réponse(s) sur {{ r.tw }}</div>
+                    @if (r.aRevoir.length) {
+                        <h2>À revoir</h2>
+                        <div class="chips">@for (x of r.aRevoir; track x) { <span class="chip">{{ x }}</span> }</div>
+                    }
+                }
+            </div>
+            @if (s.anki) {
+                <h2>Bilan par forme</h2>
+                @for (b of s.bilan ?? []; track b.k) {
+                    <div class="card">
+                        <div class="ligne"><b>{{ nomForme(b.k) }}</b>
+                            <span class="gchip" [style.background]="NOTES[b.u.g].couleur">{{ NOTES[b.u.g].nom }}</span></div>
+                        <div class="s">{{ (b.sc * 100).toFixed(0) }} % ({{ b.sp }} / {{ b.sw }} points) · prochaine révision :
+                            <b>{{ quand(b.u.due) }}</b></div>
+                        <div class="s">@for (x of b.qs; track $index; let last = $last) { {{ x.ok ? '✅' : '❌' }}{{ etoiles(x.q.w) }} {{ x.q.v }}{{ last ? '' : ' · ' }} }</div>
+                    </div>
+                } @empty {
+                    <p class="s">Aucune question répondue : rien n’a été enregistré.</p>
+                }
+            }
+            <button class="btn" (click)="rejouer()">{{ s.anki ? 'Nouvelle séance' : 'Rejouer' }}</button>
+            @if (s.anki) { <a class="btn secondaire" routerLink="/conjugaison/progression">📈 Progression</a> }
+            <a class="btn secondaire" routerLink="/conjugaison">{{ s.anki ? 'Accueil' : 'Réglages' }}</a>
+        }
+    }
+</main>

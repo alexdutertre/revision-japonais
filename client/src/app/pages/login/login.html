@@ -1,0 +1,22 @@
+<main>
+    <p class="logo">日本語</p>
+    <h1>Révision de grammaire japonaise</h1>
+    <p class="s">Connecte-toi pour retrouver tes réglages et ta progression.</p>
+
+    <form class="form-card" (ngSubmit)="valider()">
+        <label>
+            Nom d'utilisateur
+            <input class="champ" name="nom" [(ngModel)]="nom" autocomplete="username" required/>
+        </label>
+        <label>
+            Mot de passe
+            <input class="champ" name="motDePasse" type="password" [(ngModel)]="motDePasse" required
+                   autocomplete="current-password"/>
+        </label>
+        @if (erreur()) {
+            <p class="erreur" role="alert">{{ erreur() }}</p>
+        }
+        <button type="submit" class="btn" [disabled]="enCours()">Se connecter</button>
+        <p class="hint">Pas encore de compte ? Demande à un administrateur de t'en créer un.</p>
+    </form>
+</main>
