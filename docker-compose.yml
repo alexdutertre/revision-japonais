@@ -35,7 +35,8 @@ services:
       - traefik.http.services.revision-japonais.loadbalancer.server.port=80
       - homepage.group=Autres
       - homepage.name=Révision japonais
-      - homepage.description=Révision de grammaire japonaise
+      - homepage.icon=https://japonais.ezhbasheil.ddnsfree.com/favicon.svg
+      - homepage.description=Révision de grammaire et de conjugaison japonaises
       - homepage.href=https://japonais.ezhbasheil.ddnsfree.com
 
 networks:
