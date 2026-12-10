@@ -5,7 +5,7 @@ import {AuthService} from './auth';
 import {
     A_TRADUIRE, Moteur, Notion, Question, REGLAGES_DEFAUT, Reglages, Specification, TOUS_LES_TYPES
 } from '../moteur/moteur';
-import {BilanNotion, DonneesAnki, Reponse, bilanSeance, choisirNotions, etat, fileDeQuestions} from '../moteur/anki';
+import {BilanNotion, DonneesAnki, Reponse, bilanSeance, choisirNotions, etat, fileDeQuestions, ivMax} from '../moteur/anki';
 
 export interface Seance {
     anki: boolean;
@@ -180,7 +180,7 @@ export class RevisionService {
         }
         let bilan: BilanNotion[] | null = null;
         if (s.anki) {
-            bilan = bilanSeance(this.anki, s.hist);
+            bilan = bilanSeance(this.anki, s.hist, ivMax(this.moteur.reglages.ix));
             if (bilan.length) {
                 this.enregistrer('anki', () => this.anki);
                 this.version.update(v => v + 1);

@@ -38,6 +38,7 @@
                     <button class="chip sm" [class.on]="(r().am || 10) === x" (click)="set('am', x)">{{ x }}</button>
                 }
             </div>
+            <app-plafond-anki [valeur]="r().ix" (changer)="set('ix', $event)"/>
         </div>
 
         <h2>Source des verbes</h2>

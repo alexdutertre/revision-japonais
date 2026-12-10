@@ -84,6 +84,7 @@ export interface Reglages {
     ex?: string[];   // notions décochées
     an?: number;     // nouvelles notions par séance Anki
     am?: number;     // notions à revoir au maximum par séance
+    ix?: number;     // intervalle maximal entre deux révisions Anki, en jours (60 par défaut)
 }
 
 export const REGLAGES_DEFAUT: Reglages = {lv: [...NIVEAUX], ty: [...TOUS_LES_TYPES], n: 10, mode: 'mix', tm: 0};

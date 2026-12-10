@@ -39,6 +39,7 @@
                     <button class="chip sm" [class.on]="(r().am || 10) === x" (click)="regler('am', x)">{{ x }}</button>
                 }
             </div>
+            <app-plafond-anki [valeur]="r().ix" (changer)="regler('ix', $event)"/>
         </div>
 
         <h2>Niveaux</h2>

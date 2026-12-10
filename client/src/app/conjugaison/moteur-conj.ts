@@ -33,6 +33,7 @@ export interface ReglagesConj {
     tm: number;
     an?: number;
     am?: number;
+    ix?: number;        // intervalle maximal entre deux révisions Anki, en jours
 }
 
 export const REGLAGES_CONJ: ReglagesConj = {

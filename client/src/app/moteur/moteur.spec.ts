@@ -1,6 +1,6 @@
 import {A_TRADUIRE, Moteur, NotionImportee, TOUS_LES_TYPES, noterOrdre, noterUtilisations} from './moteur';
 import {proposerModeles, rendreModele, verifierModele} from './modeles';
-import {bilanSeance, mettreAJour, DonneesAnki} from './anki';
+import {bilanSeance, ivMax, mettreAJour, DonneesAnki} from './anki';
 
 const IMPORTEE: NotionImportee = {
     id: 'x', niveau: 'N3', nom: '〜ために（essai）', sens: 'But d\'une action', note: '', publiee: true, fichier: null,
@@ -91,6 +91,20 @@ describe('Anki', () => {
         expect(mettreAJour(c, 'n', 0.3, 0).due).toBe(6e5);
         expect(mettreAJour(c, 'n', 1, 0).iv).toBe(4);
         expect(c['n'].h.length).toBe(2);
+    });
+
+    it('plafonne l\'intervalle (60 jours par défaut, réglable)', () => {
+        const c: DonneesAnki = {};
+        let iv = 0;
+        for (let k = 0; k < 8; k++) iv = mettreAJour(c, 'n', 1, 0).iv;
+        expect(iv).toBe(60);
+        expect(c['n'].due).toBe(60 * 864e5);
+        const d: DonneesAnki = {};
+        for (let k = 0; k < 8; k++) iv = mettreAJour(d, 'n', 1, 0, 14).iv;
+        expect(iv).toBe(14);
+        expect(ivMax(undefined)).toBe(60);
+        expect(ivMax(0)).toBe(60);
+        expect(ivMax(45)).toBe(45);
     });
 
     it('pondère le bilan par la difficulté', () => {

@@ -1,11 +1,12 @@
 import {Component, Signal, computed, signal} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import {RevisionService} from '../../services/revision';
+import {PlafondAnki} from '../plafond-anki/plafond-anki';
 import {NIVEAUX, Reglages, TOUS_LES_TYPES, TYPES, TypeQuestion} from '../../moteur/moteur';
 
 @Component({
     selector: 'app-accueil',
-    imports: [RouterLink],
+    imports: [RouterLink, PlafondAnki],
     templateUrl: './accueil.html'
 })
 export class Accueil {
@@ -54,7 +55,7 @@ export class Accueil {
         this.types_([]);
     }
 
-    regler<K extends 'mode' | 'inf' | 'n' | 'tm' | 'an' | 'am'>(cle: K, valeur: NonNullable<Reglages[K]>) {
+    regler<K extends 'mode' | 'inf' | 'n' | 'tm' | 'an' | 'am' | 'ix'>(cle: K, valeur: NonNullable<Reglages[K]>) {
         this.rev.modifierReglages(r => (r[cle] as unknown) = valeur);
     }
 

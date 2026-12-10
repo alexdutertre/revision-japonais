@@ -2,7 +2,7 @@ import {Injectable, computed, effect, signal} from '@angular/core';
 import {firstValueFrom} from 'rxjs';
 import {ApiService} from '../services/api';
 import {AuthService} from '../services/auth';
-import {DonneesAnki, mettreAJour, etat as _etat} from '../moteur/anki';
+import {DonneesAnki, ivMax, mettreAJour, etat as _etat} from '../moteur/anki';
 import {shuf} from '../moteur/aleatoire';
 import {F, MoteurConj, QuestionConj, REGLAGES_CONJ, ReglagesConj, SpecConj, TY, TypeConj, fkey} from './moteur-conj';
 import {V} from './verbes';
@@ -195,7 +195,7 @@ export class ConjugaisonService {
             }
             bilan = Object.values(par).map(b => {
                 const sc = b.sp / b.sw;
-                return {...b, sc, u: mettreAJour(this.anki, b.k, sc)};
+                return {...b, sc, u: mettreAJour(this.anki, b.k, sc, Date.now(), ivMax(this.moteur.reglages.ix))};
             }).sort((a, b) => a.sc - b.sc);
             if (bilan.length) {
                 this.enregistrer('conj_anki', () => this.anki);

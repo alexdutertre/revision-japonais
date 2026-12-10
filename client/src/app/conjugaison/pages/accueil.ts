@@ -3,10 +3,11 @@ import {Router} from '@angular/router';
 import {ConjugaisonService} from '../conjugaison.service';
 import {FAMS, GN, TY, TypeConj, V} from '../moteur-conj';
 import {ConjOnglets} from './onglets';
+import {PlafondAnki} from '../../pages/plafond-anki/plafond-anki';
 
 @Component({
     selector: 'app-conj-accueil',
-    imports: [ConjOnglets],
+    imports: [ConjOnglets, PlafondAnki],
     templateUrl: './accueil.html'
 })
 export class ConjAccueil {

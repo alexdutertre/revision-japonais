@@ -5,6 +5,11 @@ import {shuf} from './aleatoire';
 import {Notion, Question, Specification} from './moteur';
 
 export const JOUR = 864e5;
+/** Intervalle maximal par défaut entre deux révisions, en jours (réglable). */
+export const IV_MAX = 60;
+
+/** Intervalle maximal valide (entier ≥ 1) à partir d'un réglage éventuellement absent. */
+export const ivMax = (ix?: number) => (ix && ix >= 1 ? Math.round(ix) : IV_MAX);
 
 export interface Carte {
     e: number;      // facilité (≥ 1,3)
@@ -37,8 +42,10 @@ export function quand(ts: number, maintenant = Date.now()): string {
         : j < 60 ? 'dans ' + Math.round(j / 7) + ' semaines' : 'dans ' + Math.round(j / 30) + ' mois';
 }
 
-/** Enregistre le score (0 à 1) d'une notion et planifie sa prochaine révision. */
-export function mettreAJour(cartes: DonneesAnki, n: string, score: number, maintenant = Date.now()) {
+/** Enregistre le score (0 à 1) d'une notion et planifie sa prochaine révision,
+ *  au plus tard dans max jours. */
+export function mettreAJour(cartes: DonneesAnki, n: string, score: number, maintenant = Date.now(),
+                            max = IV_MAX) {
     const g = noteDe(score),
         a = cartes[n] || (cartes[n] = {e: 2.5, iv: 0, due: 0, reps: 0, lap: 0, h: []});
     if (g == 0) {
@@ -57,6 +64,7 @@ export function mettreAJour(cartes: DonneesAnki, n: string, score: number, maint
             a.iv = a.iv ? Math.round(a.iv * a.e * 1.3) : 4;
             a.e += 0.15;
         }
+        a.iv = Math.min(a.iv, max);
         a.reps++;
         a.due = maintenant + a.iv * JOUR;
     }
@@ -121,7 +129,7 @@ export interface BilanNotion {
 }
 
 /** Bilan d'une séance : score pondéré par notion, et mise à jour des cartes. */
-export function bilanSeance(cartes: DonneesAnki, historique: Reponse[]): BilanNotion[] {
+export function bilanSeance(cartes: DonneesAnki, historique: Reponse[], max = IV_MAX): BilanNotion[] {
     const par: Record<string, { n: string; sw: number; sp: number; qs: Reponse[] }> = {};
     for (const r of historique) {
         const n = r.q.t.n, w = r.q.w || 1, b = par[n] || (par[n] = {n, sw: 0, sp: 0, qs: []});
@@ -131,6 +139,6 @@ export function bilanSeance(cartes: DonneesAnki, historique: Reponse[]): BilanNo
     }
     return Object.values(par).map(b => {
         const sc = b.sp / b.sw;
-        return {...b, sc, u: mettreAJour(cartes, b.n, sc)};
+        return {...b, sc, u: mettreAJour(cartes, b.n, sc, Date.now(), max)};
     }).sort((a, b) => a.sc - b.sc);
 }
