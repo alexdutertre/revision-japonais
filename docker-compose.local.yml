@@ -16,6 +16,11 @@ services:
       - GOOGLE_CLE=${GOOGLE_CLE:-}
     volumes:
       - japonais-local-data:/app/data/
+    networks:
+      default:
+        # Nom attendu par client/nginx.conf (le conteneur de production s'appelle ainsi)
+        aliases:
+          - revision-japonais-server
 
   client:
     build:
