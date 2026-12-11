@@ -24,7 +24,7 @@ export class ConjVerbe {
     readonly q = signal('');
     readonly resultats = computed(() => {
         const q = nz(this.q());
-        const h = q ? V.filter(x => x.x.includes(q)) : [];
+        const h = q ? V.filter(x => x.x?.includes(q)) : [];
         return {liste: h.slice(0, 12), plus: Math.max(0, h.length - 12)};
     });
     readonly entete = computed(() => {

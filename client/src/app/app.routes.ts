@@ -22,7 +22,7 @@ export const routes: Routes = [
             {path: 'grammaire/notions', component: Notions, title: 'Choisir les notions'},
             {path: 'grammaire/seance', component: SeancePage, title: 'Révision'},
             {path: 'grammaire/progression', component: Progression, title: 'Progression'},
-            {path: 'conjugaison', loadChildren: () => import('./conjugaison/routes').then(m => m.ROUTES_CONJUGAISON)},
+            {path: 'conjugaison', loadChildren: () => import('./conjugaison/routes').then(m => m.chargerRoutesConjugaison())},
             {path: 'compte', component: Compte, title: 'Mon compte'},
             {path: 'admin', component: AdminNotions, title: 'Notions importées', canActivate: [adminGuard]},
             {path: 'admin/notion/:id', component: AdminNotion, title: 'Relire une notion', canActivate: [adminGuard]},

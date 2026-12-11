@@ -1,3 +1,4 @@
+import {Component} from '@angular/core';
 import {Routes} from '@angular/router';
 import {ConjAccueil} from './pages/accueil';
 import {ConjComposes} from './pages/composes';
@@ -5,9 +6,29 @@ import {ConjFormes} from './pages/formes';
 import {ConjProgression} from './pages/progression';
 import {ConjSeance} from './pages/seance';
 import {ConjTons} from './pages/tons';
+import {preparerVerbes} from './formes';
+import {chargerVerbes} from './verbes';
 
-/** Chargées à la demande : la liste des verbes est volumineuse. */
-export const ROUTES_CONJUGAISON: Routes = [
+@Component({
+    selector: 'app-conj-indisponible',
+    template: `<main><p class="erreur">Impossible de charger la liste des verbes. Vérifie ta connexion puis
+        recharge la page.</p></main>`
+})
+class ConjIndisponible {
+}
+
+/** Chargées à la demande, avec la liste des verbes (public/data/verbes.json). */
+export async function chargerRoutesConjugaison(): Promise<Routes> {
+    try {
+        await chargerVerbes();
+    } catch {
+        return [{path: '**', component: ConjIndisponible, title: '活用 · Conjugaison'}];
+    }
+    preparerVerbes();
+    return ROUTES_CONJUGAISON;
+}
+
+const ROUTES_CONJUGAISON: Routes = [
     {path: '', component: ConjAccueil, title: '活用 · Conjugaison'},
     {path: 'formes', component: ConjFormes, title: 'Formes du verbe'},
     {path: 'tons', component: ConjTons, title: 'Tons et registres'},

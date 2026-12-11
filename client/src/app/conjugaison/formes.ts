@@ -838,10 +838,17 @@ export const kfb = (c: any, dk: any, df: any) => {
   const r = c.replace(/[\u4e00-\u9fff々〆ヶ]+/g, (x: any) => mp[x] || x);
   return KJ.test(r) ? "" : r;
 };
-B2.forEach((x: any) => {
-  if (!x.ck) {
-    const d = vfind(x.dict);
-    if (d) x.ck = kfb(x.chunk, x.dict, d[1]);
-  }
-});
-V.forEach((v: any) => { v.x = nz(v[0] + v[1] + v[3] + (v[5] || "")); });
+let prepare = false;
+
+/** À appeler une fois la liste des verbes chargée : lectures des phrases de registre, index de recherche. */
+export function preparerVerbes() {
+  if (prepare) return;
+  prepare = true;
+  B2.forEach((x: any) => {
+    if (!x.ck) {
+      const d = vfind(x.dict);
+      if (d) x.ck = kfb(x.chunk, x.dict, d[1]);
+    }
+  });
+  V.forEach((v) => { v.x = nz(v[0] + v[1] + v[3] + (v[5] || "")); });
+}
