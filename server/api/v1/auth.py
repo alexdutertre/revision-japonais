@@ -20,7 +20,11 @@ from sqlalchemy import func
 
 from models import Jeton, Utilisateur, storage
 
+# Connexion glissante : chaque utilisation repousse l'expiration à 30 jours ;
+# on n'est déconnecté qu'après 30 jours sans ouvrir l'application.
 DUREE_JETON = timedelta(days=30)
+# Au plus une écriture par jeton et par jour pour le prolonger
+INTERVALLE_PROLONGATION = timedelta(days=1)
 
 # Paramètres scrypt (≈ 16 Mo de mémoire par hash)
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2 ** 14, 8, 1
@@ -78,9 +82,13 @@ def utilisateur_du_jeton(brut: str) -> Utilisateur | None:
     jeton = storage.get(Jeton, hacher_jeton(brut))
     if jeton is None:
         return None
-    if jeton.expire_le < datetime.now():
+    maintenant = datetime.now()
+    if jeton.expire_le < maintenant:
         jeton.delete()
         return None
+    if jeton.expire_le < maintenant + DUREE_JETON - INTERVALLE_PROLONGATION:
+        jeton.expire_le = maintenant + DUREE_JETON
+        jeton.save()
     return storage.get(Utilisateur, jeton.utilisateur_id)
 
 

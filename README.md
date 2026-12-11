@@ -31,6 +31,12 @@ connexion, on choisit ce qu'on veut réviser : grammaire ou conjugaison.
   ignorés) et crée une notion en brouillon. Ses questions de thème et de
   version utilisent les exemples de la fiche (japonais et français, corrigeables
   dans l'éditeur) ; une fois relue, la notion est publiée pour tous les comptes.
+- **Application installable** : depuis le téléphone, « Ajouter à l'écran
+  d'accueil » (Safari : bouton Partager ; Chrome : menu ⋮) installe l'application
+  avec son icône, en plein écran sans barre du navigateur
+  (`client/public/manifest.webmanifest`, icônes dans `client/public/icons/`).
+  Pas de service worker : l'application a toujours besoin du réseau, et chaque
+  mise à jour est prise au lancement suivant.
 - Les réponses écrites se corrigent par comparaison avec la réponse attendue,
   avec les boutons « Compter juste / Compter faux » pour une variante correcte.
 
@@ -93,6 +99,10 @@ Pas d'inscription libre : un administrateur crée les comptes depuis
 *Administration → Utilisateurs*, avec un mot de passe provisoire que
 l'utilisateur change depuis « Changer le mot de passe ». nginx limite les
 tentatives de connexion à 5 par minute et par adresse IP.
+
+La connexion est glissante : chaque utilisation prolonge le jeton de 30 jours
+(au plus une fois par jour), on n'est déconnecté qu'après 30 jours sans ouvrir
+l'application.
 
 ## Sauvegardes
 
