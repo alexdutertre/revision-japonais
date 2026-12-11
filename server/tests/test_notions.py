@@ -22,7 +22,7 @@ def test_import_cree_une_notion_non_publiee(client, creer_compte):
     assert r.status_code == 200 and r.json()["creee"] is True
     notion = r.json()["notion"]
     assert notion["nom"] == "〜ために" and notion["niveau"] == "N4"
-    assert notion["publiee"] is False and notion["modeles"] == []
+    assert notion["publiee"] is False and "modeles" not in notion
     assert notion["utilisations"] == ["Verbe (forme dictionnaire) + ために", "Nom + のために"]
     # Pas encore visible des élèves
     assert client.get("/notions", headers=h).json() == []
@@ -33,11 +33,11 @@ def test_reimport_met_a_jour_la_meme_notion(client, creer_compte):
     _, h = creer_compte("chef", admin=True)
     id = importer(client, h).json()["notion"]["id"]
     n = storage.get(Notion, id)
-    n.modeles = ["{v.d}ために、{w.s}ます。"]
+    n.publiee = True
     n.save()
     r = importer(client, h)
     assert r.json()["creee"] is False and r.json()["notion"]["id"] == id
-    assert r.json()["notion"]["modeles"] == ["{v.d}ために、{w.s}ます。"]  # constructions inchangées
+    assert r.json()["notion"]["publiee"] is True  # la relecture n'est pas perdue
     assert len(storage.all(Notion)) == 1
     # Même fiche sous un autre niveau : autre notion
     assert importer(client, h, niveau="N3").json()["creee"] is True
@@ -55,23 +55,22 @@ def test_relire_et_publier(client, creer_compte):
     _, h = creer_compte("chef", admin=True)
     _, he = creer_compte("eleve")
     notion = importer(client, h).json()["notion"]
-    modif = {**notion, "modeles": [" {v.d}ために、{w.s}ます。 ", ""], "publiee": True,
-             "exemples": notion["exemples"] + [{"ja": "  ", "fr": "vide"}]}
+    modif = {**notion, "publiee": True, "exemples": notion["exemples"] + [{"ja": "  ", "fr": "vide"}]}
     r = client.put(f"/admin/notions/{notion['id']}", headers=h, json=modif)
     assert r.status_code == 200
-    assert r.json()["modeles"] == ["{v.d}ために、{w.s}ます。"]
     assert len(r.json()["exemples"]) == 4
     assert client.put(f"/admin/notions/{notion['id']}", headers=he, json=modif).status_code == 403
     publiees = client.get("/notions", headers=he).json()
     assert [n["nom"] for n in publiees] == ["〜ために"]
 
 
-def test_publication_sans_rien_a_generer(client, creer_compte):
+def test_publication_sans_exemple_traduit(client, creer_compte):
     _, h = creer_compte("chef", admin=True)
     notion = importer(client, h).json()["notion"]
-    r = client.put(f"/admin/notions/{notion['id']}", headers=h,
-                   json={**notion, "exemples": [], "modeles": [], "publiee": True})
-    assert r.status_code == 422
+    url = f"/admin/notions/{notion['id']}"
+    assert client.put(url, headers=h, json={**notion, "exemples": [], "publiee": True}).status_code == 422
+    sans_fr = [{"ja": e["ja"], "fr": ""} for e in notion["exemples"]]
+    assert client.put(url, headers=h, json={**notion, "exemples": sans_fr, "publiee": True}).status_code == 422
 
 
 def test_supprimer(client, creer_compte):

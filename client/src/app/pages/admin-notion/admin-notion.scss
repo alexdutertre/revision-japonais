@@ -1,8 +1,6 @@
 h1 .gchip { vertical-align: middle; margin-left: 6px; }
 .deux { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
 .exemple { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
-.apercu { border-top: 1px solid var(--bd); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-.apercu small { color: var(--mut); }
 .actions { margin-top: 10px; }
 @media (max-width: 600px) {
   .exemple { grid-template-columns: 1fr; }

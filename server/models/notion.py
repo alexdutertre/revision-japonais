@@ -22,8 +22,6 @@ class Notion(BaseModel, Base):
     utilisations: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     # Exemples de la fiche : [{"ja": ..., "fr": ...}]
     exemples: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
-    # Modèles de phrases à générer : ["{v.te}から、{w.s}ます。", ...] (voir le front)
-    modeles: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     fichier: Mapped[str | None] = mapped_column(String(255))
     publiee: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False,
                                           server_default=false())
@@ -32,6 +30,5 @@ class Notion(BaseModel, Base):
         kwargs.setdefault("note", "")
         kwargs.setdefault("utilisations", [])
         kwargs.setdefault("exemples", [])
-        kwargs.setdefault("modeles", [])
         kwargs.setdefault("publiee", False)
         super().__init__(**kwargs)

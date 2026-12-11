@@ -16,7 +16,7 @@ server/data/sauvegardes/
 *.db-wal
 *.db-shm
 
-# Clés de traduction
+# Variables d'environnement locales
 .env
 
 # Système et éditeurs

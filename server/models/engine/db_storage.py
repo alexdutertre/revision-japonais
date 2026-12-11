@@ -16,10 +16,9 @@ from models.base import Base
 from models.jeton import Jeton
 from models.notion import Notion
 from models.progression import Progression
-from models.traduction import Traduction
 from models.utilisateur import Utilisateur
 
-CLASSES = [Utilisateur, Jeton, Notion, Progression, Traduction]
+CLASSES = [Utilisateur, Jeton, Notion, Progression]
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "data" / "japonais.db"
 
 log = logging.getLogger(__name__)
@@ -40,7 +39,16 @@ def _m1_nom_insensible_casse(conn) -> bool:
     return True
 
 
-MIGRATIONS = [_m1_nom_insensible_casse]
+def _m2_sans_traduction(conn) -> bool:
+    """Traduction automatique et modèles de phrases retirés de l'application."""
+    conn.execute(text("DROP TABLE IF EXISTS traductions"))
+    colonnes = {c[1] for c in conn.execute(text("PRAGMA table_info(notions)"))}
+    if "modeles" in colonnes:
+        conn.execute(text("ALTER TABLE notions DROP COLUMN modeles"))
+    return True
+
+
+MIGRATIONS = [_m1_nom_insensible_casse, _m2_sans_traduction]
 
 
 class DBStorage:

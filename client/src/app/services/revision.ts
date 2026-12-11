@@ -3,7 +3,7 @@ import {firstValueFrom} from 'rxjs';
 import {ApiService} from './api';
 import {AuthService} from './auth';
 import {
-    A_TRADUIRE, Moteur, Notion, Question, REGLAGES_DEFAUT, Reglages, Specification, TOUS_LES_TYPES
+    Moteur, Notion, Question, REGLAGES_DEFAUT, Reglages, Specification, TOUS_LES_TYPES
 } from '../moteur/moteur';
 import {BilanNotion, DonneesAnki, Reponse, bilanSeance, choisirNotions, etat, fileDeQuestions, ivMax} from '../moteur/anki';
 
@@ -34,7 +34,6 @@ export class RevisionService {
     /** Incrémenté à chaque changement des réglages ou de la progression (pour l'affichage). */
     readonly version = signal(0);
     readonly seance = signal<Seance | null>(null);
-    readonly chargement = signal(false);
 
     anki: DonneesAnki = {};
     private chargePour: string | null = null;
@@ -64,17 +63,15 @@ export class RevisionService {
         this.pret.set(false);
         this.erreur.set(null);
         try {
-            const [progression, notions, service] = await Promise.all([
+            const [progression, notions] = await Promise.all([
                 firstValueFrom(this.api.progression()),
                 firstValueFrom(this.api.notions()),
-                firstValueFrom(this.api.serviceDeTraduction()),
             ]);
             const r = (progression['reglages'] ?? {}) as Partial<Reglages>;
             this.moteur.reglages = {...structuredClone(REGLAGES_DEFAUT), ...r};
             this.moteur.reglages.ty = this.moteur.reglages.ty.filter(t => TOUS_LES_TYPES.includes(t));
             this.moteur.vus = Array.isArray(progression['vus']) ? progression['vus'] as string[] : [];
             this.anki = (progression['anki'] ?? {}) as DonneesAnki;
-            this.moteur.traductionDisponible = !!service;
             this.moteur.definirImportees(notions);
             this.version.update(v => v + 1);
             this.pret.set(true);
@@ -118,7 +115,7 @@ export class RevisionService {
     /** Nouvelle série (la première question se prépare en arrière-plan). */
     demarrer(): void {
         this.seance.set({anki: false, i: 0, sc: 0, hist: [], queue: null, q: null, fini: false, bilan: null});
-        void this.preparerQuestion();
+        this.preparerQuestion();
     }
 
     /** Séance Anki ; false s'il n'y a rien à revoir. */
@@ -130,7 +127,7 @@ export class RevisionService {
         }
         const queue = fileDeQuestions(notions.flatMap(t => this.moteur.specifications(t)));
         this.seance.set({anki: true, i: 0, sc: 0, hist: [], queue, q: null, fini: false, bilan: null});
-        void this.preparerQuestion();
+        this.preparerQuestion();
         return true;
     }
 
@@ -159,7 +156,7 @@ export class RevisionService {
         this.seance.set({...s, sc: s.sc + points, hist: [...s.hist, {q: s.q, mine, ok, pts: points}]});
     }
 
-    async suivant(): Promise<void> {
+    suivant(): void {
         const s = this.seance();
         if (!s) {
             return;
@@ -170,7 +167,7 @@ export class RevisionService {
             return;
         }
         this.seance.set({...s, i, q: null});
-        await this.preparerQuestion();
+        this.preparerQuestion();
     }
 
     terminer(): void {
@@ -200,43 +197,12 @@ export class RevisionService {
         return Object.keys(this.anki).map(n => ({n, t: pool.find(t => t.n === n)!})).filter(x => x.t);
     }
 
-    private async preparerQuestion(): Promise<void> {
+    private preparerQuestion(): void {
         const s = this.seance()!;
-        this.chargement.set(true);
-        let q = s.queue ? this.moteur.construireSpec(s.queue[s.i]) : this.moteur.construire();
+        const q = s.queue ? this.moteur.construireSpec(s.queue[s.i]) : this.moteur.construire();
         if (!s.queue) {
             this.enregistrer('vus', () => this.moteur.vus);
         }
-        q = await this.traduire(q);
-        this.chargement.set(false);
-        const courante = this.seance();
-        if (courante && courante.i === s.i) {
-            this.seance.set({...courante, q});
-        }
-    }
-
-    /** Remplace les traductions manquantes (phrases générées des notions importées). */
-    private async traduire(q: Question): Promise<Question> {
-        const textes = new Set<string>();
-        const visiter = (x: unknown) => {
-            if (typeof x === 'string' && x.startsWith(A_TRADUIRE)) textes.add(x.slice(1));
-        };
-        [q.p, q.ans, ...q.opts, ...(q.ex ?? [])].forEach(visiter);
-        if (!textes.size) {
-            return q;
-        }
-        try {
-            const liste = [...textes];
-            const trad = await firstValueFrom(this.api.traduire(liste));
-            liste.forEach((ja, k) => this.moteur.traductions.set(ja, trad[k]));
-        } catch {
-            this.moteur.traductionDisponible = false;   // on s'en tient aux exemples des fiches
-        }
-        const remplacer = (x: string) => x.startsWith(A_TRADUIRE)
-            ? this.moteur.traductions.get(x.slice(1)) ?? '(traduction indisponible)' : x;
-        return {
-            ...q, p: remplacer(q.p), ans: remplacer(q.ans), opts: q.opts.map(remplacer),
-            ex: q.ex ? q.ex.map(x => (x === undefined ? x : remplacer(x))) as Question['ex'] : null
-        };
+        this.seance.set({...s, q});
     }
 }

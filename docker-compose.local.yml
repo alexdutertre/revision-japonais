@@ -11,9 +11,6 @@ services:
     container_name: revision-japonais-local-server
     environment:
       - CORS_ORIGINS=
-      - TRADUCTEUR=${TRADUCTEUR:-deepl}
-      - DEEPL_CLE=${DEEPL_CLE:-}
-      - GOOGLE_CLE=${GOOGLE_CLE:-}
     volumes:
       - japonais-local-data:/app/data/
     networks:

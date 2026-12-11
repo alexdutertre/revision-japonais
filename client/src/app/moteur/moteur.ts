@@ -5,7 +5,6 @@
 import {R, pick, shuf} from './aleatoire';
 import {ADJ, HUM, HUMOK, MOT, NEGRE, NOMOT, T as NOTIONS_ORIGINE, VERBS, ctx, mkA, mkV, negRep, pickVN} from './generateurs';
 import {GAPX, OC, READ, UFORMS, UMD, USG} from './exercices';
-import {rendreModele} from './modeles';
 
 export type TypeQuestion = 'theme' | 'version' | 'notion' | 'sens' | 'usage' | 'gap' | 'order' | 'read';
 
@@ -48,7 +47,6 @@ export interface NotionImportee {
     note: string;
     utilisations: string[];
     exemples: { ja: string; fr: string }[];
-    modeles: string[];
     publiee: boolean;
     fichier: string | null;
 }
@@ -97,8 +95,6 @@ export interface Specification {
     w: number;
 }
 
-/** Marque des traductions pas encore connues (remplacées avant affichage). */
-export const A_TRADUIRE = '⁣';
 
 const fixFr = (s: string) => s
     .replace(/(?<![\p{L}])(de|que|Comme|Si) ([aeiouyéèêàâîôûh])/gu, (m, a, b) =>
@@ -228,10 +224,6 @@ export class Moteur {
     /** Clés des dernières questions posées (pour ne pas les reposer trop vite). */
     vus: string[] = [];
     private importees: Notion[] = [];
-    /** Traductions connues des phrases générées pour les notions importées. */
-    readonly traductions = new Map<string, string>();
-    /** Un service de traduction est disponible côté serveur. */
-    traductionDisponible = false;
     private force: Specification | null = null;
 
     /** Remplace les notions importées (publiées) par celles de l'API. */
@@ -243,19 +235,8 @@ export class Moteur {
     /** Notion jouable à partir d'une notion importée (aussi pour l'aperçu). */
     versNotion(x: NotionImportee): Notion {
         const exemples: Phrase[] = x.exemples.filter(e => e.ja && e.fr).map(e => [e.ja, e.fr]);
-        const modeles = x.modeles.filter(m => m.trim());
-        const f: Generateur = (v, w) => {
-            const parModele = modeles.length && this.traductionDisponible
-                && (!exemples.length || Math.random() < 0.75);
-            if (!parModele) {
-                return pick(exemples);
-            }
-            const ja = rendreModele(pick(modeles), v, w);
-            return [ja, this.traductions.get(ja) ?? A_TRADUIRE + ja, 'phrase générée, traduction automatique'];
-        };
-        const jouable = exemples.length || (modeles.length && this.traductionDisponible);
         return {l: x.niveau, n: x.nom, s: x.sens, adj: 0, g: -1, c: 1, u: x.utilisations, note: x.note,
-            f: jouable ? f : null};
+            f: exemples.length ? () => pick(exemples) : null};
     }
 
     toutes(): Notion[] {

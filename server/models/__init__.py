@@ -7,4 +7,3 @@ from models.utilisateur import Utilisateur  # noqa: E402
 from models.jeton import Jeton  # noqa: E402
 from models.notion import Notion  # noqa: E402
 from models.progression import Progression  # noqa: E402
-from models.traduction import Traduction  # noqa: E402

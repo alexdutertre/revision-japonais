@@ -9,7 +9,6 @@ from api.v1.admin_utilisateurs import router as admin_utilisateurs_router
 from api.v1.auth import router as auth_router
 from api.v1.notions import router as notions_router
 from api.v1.progression import router as progression_router
-from api.v1.traduction import router as traduction_router
 
 app = FastAPI(title="Japonais")
 
@@ -29,4 +28,3 @@ app.include_router(auth_router)
 app.include_router(admin_utilisateurs_router)
 app.include_router(notions_router)
 app.include_router(progression_router)
-app.include_router(traduction_router)

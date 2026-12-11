@@ -1,12 +1,10 @@
-import {A_TRADUIRE, Moteur, NotionImportee, TOUS_LES_TYPES, noterOrdre, noterUtilisations} from './moteur';
-import {proposerModeles, rendreModele, verifierModele} from './modeles';
+import {Moteur, NotionImportee, TOUS_LES_TYPES, noterOrdre, noterUtilisations} from './moteur';
 import {bilanSeance, ivMax, mettreAJour, DonneesAnki} from './anki';
 
 const IMPORTEE: NotionImportee = {
     id: 'x', niveau: 'N3', nom: '〜ために（essai）', sens: 'But d\'une action', note: '', publiee: true, fichier: null,
     utilisations: ['Verbe (forme dictionnaire) + ために', 'Nom + のために'],
     exemples: [{ja: '健康のために毎日ジョギングをしています。', fr: 'Je fais du footing pour ma santé.'}],
-    modeles: ['{v.d}ために、{w.s}ます。'],
 };
 
 describe('Moteur', () => {
@@ -23,7 +21,7 @@ describe('Moteur', () => {
         expect([...vus].sort()).toEqual([...TOUS_LES_TYPES].sort());
     });
 
-    it('intègre une notion importée (exemples sans traduction automatique)', () => {
+    it('intègre une notion importée (ses exemples)', () => {
         const m = new Moteur();
         m.definirImportees([IMPORTEE]);
         const t = m.toutes().find(x => x.n === IMPORTEE.nom)!;
@@ -31,16 +29,8 @@ describe('Moteur', () => {
         expect(m.usages(t)).toEqual(IMPORTEE.utilisations);
         for (const sp of m.specifications(t)) {
             const q = m.construireSpec(sp);
-            expect(JSON.stringify(q)).not.toContain(A_TRADUIRE);
+            expect(q.p).toBeTruthy();
         }
-    });
-
-    it('marque les phrases générées à traduire quand la traduction est disponible', () => {
-        const m = new Moteur();
-        m.traductionDisponible = true;
-        m.definirImportees([{...IMPORTEE, exemples: []}]);
-        const t = m.toutes().find(x => x.n === IMPORTEE.nom)!;
-        expect(t.f!()[1].startsWith(A_TRADUIRE)).toBeTrue();
     });
 
     it('ignore une notion importée qui porte le nom d\'une notion d\'origine', () => {
@@ -64,24 +54,6 @@ describe('Notation', () => {
         expect(noterOrdre(q, ['A', 'B', 'C', 'D'])).toBe(1);
         expect(noterOrdre(q, ['C', 'B', 'A', 'D'])).toBe(0.5);
         expect(noterOrdre(q, ['B', 'A', 'C', 'D'])).toBe(0);
-    });
-});
-
-describe('Modèles de phrases', () => {
-    it('propose des modèles à partir des constructions de la fiche', () => {
-        expect(proposerModeles(['Verbe (forme て) + から'])).toEqual(['{v.te}から、{w.s}ます。']);
-        expect(proposerModeles(['Nom + が欲しい'])).toEqual(['{n}が欲しいです。']);
-        expect(proposerModeles(['Verbe (forme ない) + ないで'])).toEqual(['{v.nai}ないで、{w.s}ます。']);
-        expect(proposerModeles(['Verbe (forme dictionnaire) + つもりだ'])).toEqual(['{v.d}つもりです。']);
-        expect(proposerModeles(['Partie 1 + から + partie 2'])).toEqual([]);
-    });
-
-    it('vérifie et remplit les emplacements', () => {
-        expect(verifierModele('{v.te}から、{w.s}ます。')).toEqual([]);
-        expect(verifierModele('{v.xx}です。').length).toBe(1);
-        const phrase = rendreModele('{v.te}から、{w.s}ます。');
-        expect(phrase).not.toContain('{');
-        expect(phrase.endsWith('ます。')).toBeTrue();
     });
 });
 

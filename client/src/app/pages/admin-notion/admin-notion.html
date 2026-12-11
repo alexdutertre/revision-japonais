@@ -23,8 +23,8 @@
 
         <div class="form-card">
             <h2>Exemples de la fiche</h2>
-            <p class="s">Phrases toujours justes, avec leur traduction : elles servent aussi quand aucun service de
-                traduction n'est disponible.</p>
+            <p class="s">Phrases japonaises avec leur traduction française : ce sont elles qui sont posées en
+                Thème et Version. Il en faut au moins une traduite pour publier.</p>
             @for (e of exemples; track $index; let i = $index) {
                 <div class="exemple">
                     <input class="champ" lang="ja" [(ngModel)]="e.ja" [name]="'ja' + i" placeholder="Phrase japonaise"/>
@@ -33,39 +33,6 @@
                 </div>
             }
             <button type="button" class="chip sm" style="align-self:flex-start" (click)="ajouterExemple()">+ Ajouter un exemple</button>
-        </div>
-
-        <div class="form-card">
-            <h2>Modèles de phrases générées</h2>
-            <p class="s">Une phrase par ligne, avec des emplacements remplis au hasard : <code>{{ '{' }}v.te{{ '}' }}</code>
-                (verbe en て), <code>{{ '{' }}v.d{{ '}' }}</code> (dictionnaire), <code>{{ '{' }}v.s{{ '}' }}</code>
-                (forme ます sans ます), <code>{{ '{' }}v.ta{{ '}' }}</code>, <code>{{ '{' }}v.nai{{ '}' }}</code> (forme
-                ない sans ない), <code>{{ '{' }}v.ba{{ '}' }}</code>, <code>{{ '{' }}v.vol{{ '}' }}</code> ; un 2e verbe
-                <code>{{ '{' }}w.s{{ '}' }}</code>… ; adjectifs <code>{{ '{' }}ai.j{{ '}' }}</code>,
-                <code>{{ '{' }}ai.r{{ '}' }}</code> (sans い), <code>{{ '{' }}ana.j{{ '}' }}</code>,
-                <code>{{ '{' }}ana.n{{ '}' }}</code> (+ な) ; nom <code>{{ '{' }}n{{ '}' }}</code>, lieu
-                <code>{{ '{' }}lieu{{ '}' }}</code>. La traduction française est faite automatiquement.</p>
-            @if (proposes()) {
-                <p class="hint">Modèles proposés à partir des utilisations de la fiche, pas encore enregistrés : vérifie-les
-                    avec l'aperçu.</p>
-            }
-            <textarea class="code" lang="ja" rows="6" [ngModel]="modeles()" (ngModelChange)="modeles.set($event)" name="modeles"></textarea>
-            @for (x of erreursModeles(); track x.m) {
-                <p class="erreur">{{ x.m }} : {{ x.e.join(' ') }}</p>
-            }
-            <div class="chips">
-                <button type="button" class="chip sm" (click)="proposer()">Proposer à partir des utilisations</button>
-                <button type="button" class="chip sm" (click)="genererApercu()">👁 Aperçu (avec traduction)</button>
-            </div>
-            @for (a of apercu(); track a.modele) {
-                <div class="apercu">
-                    <code>{{ a.modele }}</code>
-                    @if (a.erreur) { <p class="erreur">{{ a.erreur }}</p> }
-                    @for (p of a.phrases; track p.ja) {
-                        <div><span lang="ja">{{ p.ja }}</span><br><small>{{ p.fr }}</small></div>
-                    }
-                </div>
-            }
         </div>
 
         @if (erreur()) { <p class="erreur" role="alert" style="margin-top:12px">{{ erreur() }}</p> }

@@ -5,12 +5,6 @@ services:
     container_name: revision-japonais-server
     environment:
       - CORS_ORIGINS=
-      # Traduction des phrases générées pour les notions importées (facultatif) :
-      # deepl (clé de l'offre gratuite DeepL API Free) ou google (Cloud Translation).
-      # Les clés se mettent dans un fichier .env à côté de ce fichier (jamais dans git).
-      - TRADUCTEUR=${TRADUCTEUR:-deepl}
-      - DEEPL_CLE=${DEEPL_CLE:-}
-      - GOOGLE_CLE=${GOOGLE_CLE:-}
     volumes:
       - /home/alexandre/apps/revision-japonais/data/:/app/data/
     networks:

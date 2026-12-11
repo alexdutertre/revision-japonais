@@ -2,9 +2,9 @@
 """Notions importées depuis les fiches PDF.
 
 Un administrateur dépose une fiche : le serveur en lit le titre, le sens, les
-constructions et les exemples, et crée une notion non publiée. Le front
-propose des modèles de phrases à partir des constructions ; l'administrateur
-les relit (aperçu traduit) puis publie la notion pour tous les comptes.
+constructions et les exemples, et crée une notion non publiée.
+L'administrateur relit les exemples (japonais et français) puis publie la
+notion pour tous les comptes.
 """
 import re
 
@@ -58,8 +58,6 @@ async def importer_fiche(fichier: UploadFile = File(...), niveau: str = Form(...
 
     existante = next(iter(storage.find(Notion, nom=fiche.titre, niveau=niveau)), None)
     notion = existante or Notion(nom=fiche.titre, niveau=niveau)
-    if existante and existante.utilisations != fiche.utilisations:
-        notion.modeles = []   # constructions changées : le front en propose d'autres
     notion.sens = fiche.sens
     notion.note = fiche.note
     notion.utilisations = fiche.utilisations
@@ -76,7 +74,6 @@ class Modification(BaseModel):
     note: str = Field(default="", max_length=4000)
     utilisations: list[str] = Field(default_factory=list, max_length=20)
     exemples: list[dict[str, str]] = Field(default_factory=list, max_length=30)
-    modeles: list[str] = Field(default_factory=list, max_length=20)
     publiee: bool = False
 
 
@@ -85,14 +82,13 @@ def modifier_notion(id: str, modif: Modification, _: Utilisateur = Depends(admin
     notion = get_notion(id)
     exemples = [{"ja": e.get("ja", "").strip(), "fr": e.get("fr", "").strip()}
                 for e in modif.exemples if e.get("ja", "").strip()]
-    if modif.publiee and not exemples and not [m for m in modif.modeles if m.strip()]:
-        raise HTTPException(422, "Il faut au moins un exemple ou un modèle pour publier")
+    if modif.publiee and not [e for e in exemples if e["fr"]]:
+        raise HTTPException(422, "Il faut au moins un exemple traduit pour publier")
     for champ in ("niveau", "nom", "sens", "note", "publiee"):
         setattr(notion, champ, getattr(modif, champ))
     notion.nom = notion.nom.strip()
     notion.utilisations = [u.strip() for u in modif.utilisations if u.strip()]
     notion.exemples = exemples
-    notion.modeles = [m.strip() for m in modif.modeles if m.strip()]
     notion.save()
     return notion.to_dict()
 

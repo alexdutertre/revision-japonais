@@ -239,8 +239,8 @@ export class SeancePage implements OnDestroy {
 
     // ---- Navigation ----
 
-    async suivant() {
-        await this.rev.suivant();
+    suivant() {
+        this.rev.suivant();
         window.scrollTo({top: 0});
     }
 

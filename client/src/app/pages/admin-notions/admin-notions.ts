@@ -4,7 +4,6 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {firstValueFrom} from 'rxjs';
 import {AdminService} from '../../services/admin';
-import {ApiService} from '../../services/api';
 import {RevisionService} from '../../services/revision';
 import {NotionImportee} from '../../moteur/moteur';
 
@@ -22,7 +21,6 @@ export function messageErreur(err: unknown, parDefaut: string): string {
 export class AdminNotions {
     readonly niveaux = ['N5', 'N4', 'N3', 'N2', 'N1'];
     readonly notions = signal<NotionImportee[]>([]);
-    readonly service = signal<string | null | undefined>(undefined);
     readonly erreur = signal<string | null>(null);
     readonly messages = signal<string[]>([]);
     readonly enCours = signal(false);
@@ -32,10 +30,9 @@ export class AdminNotions {
     /** Noms des notions d'origine (une notion importée du même nom est ignorée). */
     private readonly origine = computed(() => new Set(this.rev.moteur.toutes().filter(t => !t.c).map(t => t.n)));
 
-    constructor(private admin: AdminService, api: ApiService, private rev: RevisionService,
+    constructor(private admin: AdminService, private rev: RevisionService,
                 private router: Router) {
         this.charger();
-        api.serviceDeTraduction().subscribe({next: s => this.service.set(s), error: () => this.service.set(null)});
     }
 
     charger() {
