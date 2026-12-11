@@ -18,8 +18,8 @@ connexion, on choisit ce qu'on veut réviser : grammaire ou conjugaison.
 - La **conjugaison** (`client/src/app/conjugaison/`, chargée à la demande) reprend
   l'artefact : fiches des formes, tons et registres, verbes composés, quiz
   (reconnaître, conjuguer, groupes, intrus, composés, registres, thème et
-  version) et révision espacée par forme verbale. Les verbes de base et les « courants JMdict » ont un sens en français ;
-  ceux de « tous les verbes JMdict » sont encore souvent en anglais. La liste
+  version) et révision espacée par forme verbale. Tous les verbes ont un sens
+  en français (traduit depuis l'anglais de JMdict pour les verbes JMdict). La liste
   des verbes est un fichier de données, `client/public/data/verbes.json` (un
   verbe par ligne, colonnes décrites par le type `Verbe` de
   `conjugaison/verbes.ts`), chargé à l'ouverture de la conjugaison.
