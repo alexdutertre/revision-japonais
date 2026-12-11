@@ -1,5 +1,6 @@
 import {Injectable, computed, effect, signal} from '@angular/core';
 import {firstValueFrom} from 'rxjs';
+import {SauvegardeService} from './sauvegarde';
 import {ApiService} from './api';
 import {AuthService} from './auth';
 import {
@@ -18,7 +19,10 @@ export interface Seance {
     bilan: BilanNotion[] | null;
 }
 
-const ENREGISTREMENT_DIFFERE = 800;  // ms
+/** Clés de progression de ce service (voir server/api/v1/progression.py). */
+const CLES = ['reglages', 'anki', 'vus'];
+/** Relecture de la progression au retour dans l'application : au plus une fois par minute. */
+const RELECTURE_MIN = 60_000;
 
 /**
  * État de l'application de révision : moteur de questions, réglages et
@@ -37,14 +41,14 @@ export class RevisionService {
 
     anki: DonneesAnki = {};
     private chargePour: string | null = null;
-    private minuteries = new Map<string, ReturnType<typeof setTimeout>>();
+    private chargeLe = 0;
 
     readonly reglages = computed<Reglages>(() => {
         this.version();
         return this.moteur.reglages;
     });
 
-    constructor(private api: ApiService, auth: AuthService) {
+    constructor(private api: ApiService, private sauvegarde: SauvegardeService, auth: AuthService) {
         effect(() => {
             const id = auth.utilisateurId();
             if (id && id !== this.chargePour) {
@@ -56,17 +60,24 @@ export class RevisionService {
                 this.seance.set(null);
             }
         });
+        document.addEventListener('visibilitychange', () => this.rafraichir());
     }
 
     /** Réglages, progression et notions importées de l'utilisateur connecté. */
-    async charger(): Promise<void> {
-        this.pret.set(false);
-        this.erreur.set(null);
+    async charger(silencieux = false): Promise<void> {
+        if (!silencieux) {
+            this.pret.set(false);
+            this.erreur.set(null);
+        }
+        this.chargeLe = Date.now();
         try {
             const [progression, notions] = await Promise.all([
                 firstValueFrom(this.api.progression()),
                 firstValueFrom(this.api.notions()),
             ]);
+            if (silencieux && (this.sauvegarde.enAttente(CLES) || this.seanceEnCours())) {
+                return;  // modifié ici pendant la relecture : on garde la version locale
+            }
             const r = (progression['reglages'] ?? {}) as Partial<Reglages>;
             this.moteur.reglages = {...structuredClone(REGLAGES_DEFAUT), ...r};
             this.moteur.reglages.ty = this.moteur.reglages.ty.filter(t => TOUS_LES_TYPES.includes(t));
@@ -76,8 +87,29 @@ export class RevisionService {
             this.version.update(v => v + 1);
             this.pret.set(true);
         } catch {
+            if (silencieux) return;  // on garde les données déjà chargées
             this.erreur.set('Impossible de charger tes données. Vérifie ta connexion puis recharge la page.');
         }
+    }
+
+    /**
+     * Retour dans l'application (installée, elle reste ouverte des jours) : la
+     * progression est relue, car elle a pu avancer sur un autre appareil. Pas
+     * pendant une séance, ni si des modifications d'ici attendent encore d'être
+     * envoyées (elles sont plus récentes que celles du serveur).
+     */
+    private rafraichir(): void {
+        if (document.visibilityState !== 'visible' || !this.chargePour || !this.pret()
+            || this.seanceEnCours() || this.sauvegarde.enAttente(CLES)
+            || Date.now() - this.chargeLe < RELECTURE_MIN) {
+            return;
+        }
+        this.charger(true);
+    }
+
+    private seanceEnCours(): boolean {
+        const s = this.seance();
+        return !!s && !s.fini;
     }
 
     // ---- Réglages ----
@@ -85,7 +117,7 @@ export class RevisionService {
     modifierReglages(modif: (r: Reglages) => void): void {
         modif(this.moteur.reglages);
         this.version.update(v => v + 1);
-        this.enregistrer('reglages', () => this.moteur.reglages);
+        this.sauvegarde.enregistrer('reglages', () => this.moteur.reglages);
     }
 
     basculer<K extends 'lv' | 'ty'>(cle: K, valeur: Reglages[K][number]): void {
@@ -94,15 +126,6 @@ export class RevisionService {
             const nouvelle = liste.includes(valeur) ? liste.filter(x => x !== valeur) : [...liste, valeur];
             (r[cle] as string[]) = cle === 'lv' && !nouvelle.length ? [valeur] : nouvelle;
         });
-    }
-
-    /** Enregistrement différé : plusieurs changements rapprochés = un seul envoi. */
-    private enregistrer(cle: string, valeur: () => unknown): void {
-        clearTimeout(this.minuteries.get(cle));
-        this.minuteries.set(cle, setTimeout(() => {
-            this.minuteries.delete(cle);
-            this.api.enregistrerProgression(cle, valeur()).subscribe({error: () => undefined});
-        }, ENREGISTREMENT_DIFFERE));
     }
 
     // ---- Séances ----
@@ -179,7 +202,7 @@ export class RevisionService {
         if (s.anki) {
             bilan = bilanSeance(this.anki, s.hist, ivMax(this.moteur.reglages.ix));
             if (bilan.length) {
-                this.enregistrer('anki', () => this.anki);
+                this.sauvegarde.enregistrer('anki', () => this.anki);
                 this.version.update(v => v + 1);
             }
         }
@@ -189,7 +212,7 @@ export class RevisionService {
     reinitialiserAnki(): void {
         this.anki = {};
         this.version.update(v => v + 1);
-        this.enregistrer('anki', () => this.anki);
+        this.sauvegarde.enregistrer('anki', () => this.anki);
     }
 
     notionsVues(): { n: string; t: Notion }[] {
@@ -201,7 +224,7 @@ export class RevisionService {
         const s = this.seance()!;
         const q = s.queue ? this.moteur.construireSpec(s.queue[s.i]) : this.moteur.construire();
         if (!s.queue) {
-            this.enregistrer('vus', () => this.moteur.vus);
+            this.sauvegarde.enregistrer('vus', () => this.moteur.vus);
         }
         this.seance.set({...s, q});
     }

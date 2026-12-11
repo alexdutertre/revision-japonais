@@ -1,8 +1,9 @@
 import {Injectable, computed, effect, signal} from '@angular/core';
 import {firstValueFrom} from 'rxjs';
+import {SauvegardeService} from '../services/sauvegarde';
 import {ApiService} from '../services/api';
 import {AuthService} from '../services/auth';
-import {DonneesAnki, ivMax, mettreAJour, etat as _etat} from '../moteur/anki';
+import {DonneesAnki, fileDeQuestions, ivMax, mettreAJour, etat as _etat} from '../moteur/anki';
 import {shuf} from '../moteur/aleatoire';
 import {F, MoteurConj, QuestionConj, REGLAGES_CONJ, ReglagesConj, SpecConj, TY, TypeConj, fkey} from './moteur-conj';
 import {V} from './verbes';
@@ -33,7 +34,10 @@ export interface SeanceConj {
     bilan: BilanForme[] | null;
 }
 
-const ENREGISTREMENT_DIFFERE = 800;
+/** Clés de progression de ce service (voir server/api/v1/progression.py). */
+const CLES = ['conj_reglages', 'conj_anki'];
+/** Relecture de la progression au retour dans l'application : au plus une fois par minute. */
+const RELECTURE_MIN = 60_000;
 
 /** Conjugaison : réglages, progression Anki (par forme verbale) et séance en cours. */
 @Injectable({
@@ -49,14 +53,14 @@ export class ConjugaisonService {
     readonly verbe = signal<any>(V[0]);
     anki: DonneesAnki = {};
     private chargePour: string | null = null;
-    private minuteries = new Map<string, ReturnType<typeof setTimeout>>();
+    private chargeLe = 0;
 
     readonly reglages = computed<ReglagesConj>(() => {
         this.version();
         return this.moteur.reglages;
     });
 
-    constructor(private api: ApiService, auth: AuthService) {
+    constructor(private api: ApiService, private sauvegarde: SauvegardeService, auth: AuthService) {
         effect(() => {
             const id = auth.utilisateurId();
             if (id && id !== this.chargePour) {
@@ -68,12 +72,20 @@ export class ConjugaisonService {
                 this.seance.set(null);
             }
         });
+        document.addEventListener('visibilitychange', () => this.rafraichir());
     }
 
-    async charger(): Promise<void> {
-        this.pret.set(false);
+    async charger(silencieux = false): Promise<void> {
+        if (!silencieux) {
+            this.pret.set(false);
+            this.erreur.set(null);
+        }
+        this.chargeLe = Date.now();
         try {
             const p = await firstValueFrom(this.api.progression());
+            if (silencieux && (this.sauvegarde.enAttente(CLES) || this.seanceEnCours())) {
+                return;  // modifié ici pendant la relecture : on garde la version locale
+            }
             const r = (p['conj_reglages'] ?? {}) as Partial<ReglagesConj>;
             this.moteur.reglages = {...structuredClone(REGLAGES_CONJ), ...r};
             this.moteur.reglages.ty = this.moteur.reglages.ty.filter(t => t in TY);
@@ -81,14 +93,35 @@ export class ConjugaisonService {
             this.version.update(v => v + 1);
             this.pret.set(true);
         } catch {
+            if (silencieux) return;  // on garde les données déjà chargées
             this.erreur.set('Impossible de charger tes données. Vérifie ta connexion puis recharge la page.');
         }
+    }
+
+    /**
+     * Retour dans l'application (installée, elle reste ouverte des jours) : la
+     * progression est relue, car elle a pu avancer sur un autre appareil. Pas
+     * pendant une séance, ni si des modifications d'ici attendent encore d'être
+     * envoyées (elles sont plus récentes que celles du serveur).
+     */
+    private rafraichir(): void {
+        if (document.visibilityState !== 'visible' || !this.chargePour || !this.pret()
+            || this.seanceEnCours() || this.sauvegarde.enAttente(CLES)
+            || Date.now() - this.chargeLe < RELECTURE_MIN) {
+            return;
+        }
+        this.charger(true);
+    }
+
+    private seanceEnCours(): boolean {
+        const s = this.seance();
+        return !!s && !s.fini;
     }
 
     modifierReglages(modif: (r: ReglagesConj) => void): void {
         modif(this.moteur.reglages);
         this.version.update(v => v + 1);
-        this.enregistrer('conj_reglages', () => this.moteur.reglages);
+        this.sauvegarde.enregistrer('conj_reglages', () => this.moteur.reglages);
     }
 
     basculer(cle: 'g' | 'lv' | 'fam' | 'ty', valeur: number | string): void {
@@ -97,14 +130,6 @@ export class ConjugaisonService {
             const n = a.includes(valeur) ? a.filter(x => x !== valeur) : [...a, valeur];
             (r[cle] as (number | string)[]) = n.length ? n : [valeur];
         });
-    }
-
-    private enregistrer(cle: string, valeur: () => unknown): void {
-        clearTimeout(this.minuteries.get(cle));
-        this.minuteries.set(cle, setTimeout(() => {
-            this.minuteries.delete(cle);
-            this.api.enregistrerProgression(cle, valeur()).subscribe({error: () => undefined});
-        }, ENREGISTREMENT_DIFFERE));
     }
 
     // ---- Anki ----
@@ -124,22 +149,7 @@ export class ConjugaisonService {
         let choix = s.aRevoir.sort(parDate).slice(0, r.am || 10).concat(shuf(s.nouvelles).slice(0, r.an || 5));
         if (!choix.length && quandMeme) choix = s.vues.sort(parDate).slice(0, r.am || 10);
         if (!choix.length) return 'rien';
-        const base = choix.flatMap(k => this.moteur.specifications(k));
-        let meilleure = base, bc = 1e9;
-        for (let a = 0; a < 40 && bc > 0; a++) {
-            const reste = shuf(base), out: SpecConj[] = [];
-            while (reste.length) {
-                let i = reste.findIndex(x => !out.length || x.key !== out[out.length - 1].key);
-                if (i < 0) i = 0;
-                out.push(reste.splice(i, 1)[0]);
-            }
-            let c = 0;
-            for (let i = 1; i < out.length; i++) if (out[i].key === out[i - 1].key) c++;
-            if (c < bc) {
-                bc = c;
-                meilleure = out;
-            }
-        }
+        const meilleure = fileDeQuestions(choix.flatMap(k => this.moteur.specifications(k)), s => s.key);
         this.seance.set({anki: true, i: 0, sc: 0, hist: [], queue: meilleure, fini: false, bilan: null,
             q: this.moteur.construireSpec(meilleure[0])});
         return 'ok';
@@ -198,7 +208,7 @@ export class ConjugaisonService {
                 return {...b, sc, u: mettreAJour(this.anki, b.k, sc, Date.now(), ivMax(this.moteur.reglages.ix))};
             }).sort((a, b) => a.sc - b.sc);
             if (bilan.length) {
-                this.enregistrer('conj_anki', () => this.anki);
+                this.sauvegarde.enregistrer('conj_anki', () => this.anki);
                 this.version.update(v => v + 1);
             }
         }
@@ -208,7 +218,7 @@ export class ConjugaisonService {
     reinitialiserAnki(): void {
         this.anki = {};
         this.version.update(v => v + 1);
-        this.enregistrer('conj_anki', () => this.anki);
+        this.sauvegarde.enregistrer('conj_anki', () => this.anki);
     }
 
     formesSuivies(): string[] {

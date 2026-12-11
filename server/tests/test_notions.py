@@ -43,6 +43,18 @@ def test_reimport_met_a_jour_la_meme_notion(client, creer_compte):
     assert importer(client, h, niveau="N3").json()["creee"] is True
 
 
+def test_reimport_garde_les_traductions_relues(client, creer_compte):
+    _, h = creer_compte("chef", admin=True)
+    notion = importer(client, h).json()["notion"]
+    exemples = [{**e, "fr": "Corrigée à la main."} for e in notion["exemples"]]
+    client.put(f"/admin/notions/{notion['id']}", headers=h, json={
+        **{k: notion[k] for k in ("niveau", "nom", "sens", "note", "utilisations")},
+        "exemples": exemples, "publiee": True})
+    r = importer(client, h).json()["notion"]
+    assert r["publiee"] is True
+    assert [e["fr"] for e in r["exemples"]] == ["Corrigée à la main."] * len(exemples)
+
+
 def test_import_refuse_les_mauvais_fichiers(client, creer_compte):
     _, h = creer_compte("chef", admin=True)
     r = client.post(IMPORT, headers=h, data={"niveau": "N4"},

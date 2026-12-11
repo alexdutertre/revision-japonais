@@ -6,7 +6,7 @@ Crée <dest>/AAAA-MM-JJ_HHMMSS/japonais.db : copie cohérente de la base, faite
 
     docker exec -u japonais revision-japonais-server python sauvegarder.py
     # Exemple de cron quotidien sur l'hôte (3 h du matin) :
-    # 0 3 * * * docker exec plats-server python sauvegarder.py
+    # 0 3 * * * docker exec -u japonais revision-japonais-server python sauvegarder.py
 
 Par défaut <dest> est data/sauvegardes, donc dans le même volume que la base :
 cela protège d'une erreur de manipulation ou d'une base abîmée, pas de la perte

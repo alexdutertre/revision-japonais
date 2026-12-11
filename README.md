@@ -92,6 +92,7 @@ docker-compose.local.yml up -d --build` (site sur http://localhost:8765).
 |----------------|-------------------------------|--------------------------------------------------------|
 | `DATABASE_URL` | `sqlite:///data/japonais.db`  | Base de données                                        |
 | `CORS_ORIGINS` | `http://localhost:4200`       | Origines autorisées (vide en production : même domaine) |
+| `API_DOCS`     | (vide)                        | `1` : documentation de l'API sur `/docs` (développement) |
 
 ## Comptes
 
@@ -115,3 +116,7 @@ docker exec -u japonais revision-japonais-server python sauvegarder.py
 Chaque sauvegarde (`data/sauvegardes/AAAA-MM-JJ_HHMMSS/japonais.db`) est une copie
 de la base faite à chaud ; les 14 dernières sont gardées. Copiez aussi ce dossier
 sur une autre machine pour survivre à la perte du disque.
+
+Ne copiez pas `data/japonais.db` seul : en mode WAL, les dernières écritures sont
+dans `japonais.db-wal` tant que SQLite ne les a pas reportées dans la base. Une
+sauvegarde faite par `sauvegarder.py` est, elle, complète.

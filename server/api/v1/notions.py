@@ -16,6 +16,7 @@ from fiche_pdf import FicheIllisible, lire_fiche
 from models import Notion, Utilisateur, storage
 
 TAILLE_MAX_PDF = 10 * 1024 * 1024
+TITRE_MAX = 64   # longueur de la colonne Notion.nom
 NIVEAU = re.compile(r"^N[1-5]$")
 
 router = APIRouter()
@@ -56,12 +57,19 @@ async def importer_fiche(fichier: UploadFile = File(...), niveau: str = Form(...
     except FicheIllisible as exc:
         raise HTTPException(422, str(exc))
 
+    if len(fiche.titre) > TITRE_MAX:
+        raise HTTPException(422, f"Titre de la fiche trop long ({TITRE_MAX} caractères au plus)")
+
     existante = next(iter(storage.find(Notion, nom=fiche.titre, niveau=niveau)), None)
     notion = existante or Notion(nom=fiche.titre, niveau=niveau)
+    # Réimport : la publication est gardée, et les traductions relues des exemples
+    # restés identiques ne sont pas remplacées par celles de la fiche.
+    relues = {e["ja"]: e["fr"] for e in (existante.exemples if existante else []) if e.get("fr")}
+    exemples = [{**e, "fr": relues.get(e["ja"], e["fr"])} for e in fiche.exemples]
     notion.sens = fiche.sens
     notion.note = fiche.note
     notion.utilisations = fiche.utilisations
-    notion.exemples = fiche.exemples
+    notion.exemples = exemples
     notion.fichier = fichier.filename
     notion.save()
     return {"notion": notion.to_dict(), "creee": existante is None}

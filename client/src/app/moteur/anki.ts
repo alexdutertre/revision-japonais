@@ -92,18 +92,19 @@ export function choisirNotions(cartes: DonneesAnki, pool: Notion[], nouvelles: n
     return choix;
 }
 
-/** Mélange les questions en évitant deux questions de suite sur la même notion. */
-export function fileDeQuestions(specs: Specification[]): Specification[] {
-    let meilleure: Specification[] = specs, bc = 1e9;
+/** Mélange les questions en évitant deux questions de suite sur la même notion
+ *  (ou la même forme verbale : `cle` dit à quoi appartient une question). */
+export function fileDeQuestions<T>(specs: T[], cle: (s: T) => unknown = s => (s as Specification).t): T[] {
+    let meilleure: T[] = specs, bc = 1e9;
     for (let a = 0; a < 40 && bc > 0; a++) {
-        const reste = shuf(specs.slice()), out: Specification[] = [];
+        const reste = shuf(specs.slice()), out: T[] = [];
         while (reste.length) {
-            let k = reste.findIndex(s => !out.length || s.t !== out[out.length - 1].t);
+            let k = reste.findIndex(s => !out.length || cle(s) !== cle(out[out.length - 1]));
             if (k < 0) k = 0;
             out.push(reste.splice(k, 1)[0]);
         }
         let c = 0;
-        for (let i = 1; i < out.length; i++) if (out[i].t === out[i - 1].t) c++;
+        for (let i = 1; i < out.length; i++) if (cle(out[i]) === cle(out[i - 1])) c++;
         if (c < bc) {
             bc = c;
             meilleure = out;

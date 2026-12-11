@@ -12,9 +12,14 @@ import {chargerVerbes} from './verbes';
 @Component({
     selector: 'app-conj-indisponible',
     template: `<main><p class="erreur">Impossible de charger la liste des verbes. Vérifie ta connexion puis
-        recharge la page.</p></main>`
+        recharge la page.</p>
+        <button class="btn" (click)="recharger()">Recharger</button></main>`
 })
 class ConjIndisponible {
+    /** Rechargement complet : le routeur garde en mémoire l'échec du chargement. */
+    recharger() {
+        location.reload();
+    }
 }
 
 /** Chargées à la demande, avec la liste des verbes (public/data/verbes.json). */
