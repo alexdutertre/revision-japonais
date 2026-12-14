@@ -19,6 +19,14 @@ services:
         aliases:
           - revision-japonais-server
 
+  notifications:
+    build:
+      context: ./server
+    container_name: revision-japonais-local-notifications
+    command: ["python", "notifier.py"]
+    volumes:
+      - japonais-local-data:/app/data/
+
   client:
     build:
       context: ./client

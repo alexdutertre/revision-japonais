@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.v1.admin_utilisateurs import router as admin_utilisateurs_router
 from api.v1.auth import router as auth_router
+from api.v1.notifications import router as notifications_router
 from api.v1.notions import router as notions_router
 from api.v1.progression import router as progression_router
 
@@ -34,3 +35,4 @@ app.include_router(auth_router)
 app.include_router(admin_utilisateurs_router)
 app.include_router(notions_router)
 app.include_router(progression_router)
+app.include_router(notifications_router)

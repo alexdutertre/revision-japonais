@@ -9,16 +9,17 @@ import logging
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine, delete, event, inspect, select, text
+from sqlalchemy import create_engine, delete, event, inspect, select, text, update
 from sqlalchemy.orm import sessionmaker
 
 from models.base import Base
 from models.jeton import Jeton
+from models.notification import Abonnement, ReglageNotification
 from models.notion import Notion
 from models.progression import Progression
 from models.utilisateur import Utilisateur
 
-CLASSES = [Utilisateur, Jeton, Notion, Progression]
+CLASSES = [Utilisateur, Jeton, Notion, Progression, ReglageNotification, Abonnement]
 DEFAULT_DB = Path(__file__).resolve().parents[2] / "data" / "japonais.db"
 
 log = logging.getLogger(__name__)
@@ -115,6 +116,11 @@ class DBStorage:
         """Supprime en une requête les lignes vérifiant les conditions."""
         with self._Session.begin() as session:
             return session.execute(delete(cls).where(*conditions)).rowcount
+
+    def update_where(self, cls, valeurs: dict, *conditions) -> int:
+        """Modifie en une requête les champs `valeurs` des lignes vérifiant les conditions."""
+        with self._Session.begin() as session:
+            return session.execute(update(cls).where(*conditions).values(**valeurs)).rowcount
 
     def new(self, obj) -> None:
         self.save(obj)

@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import {Observable, map, tap} from 'rxjs';
 import {environment} from '../../environments/environment';
 import {Session, Utilisateur} from '../entities/utilisateur';
+import {oublierAbonnementLocal} from './notifications';
 
 const CLE_STOCKAGE = 'japonais.session';
 
@@ -80,6 +81,9 @@ export class AuthService {
 
     private fermerSession(retour?: string): void {
         localStorage.removeItem(CLE_STOCKAGE);
+        // Plus de rappels sur cet appareil (le serveur a oublié son abonnement avec
+        // le jeton) : le prochain utilisateur connecté ici ne recevra pas ceux d'un autre.
+        oublierAbonnementLocal();
         this.session.set(null);
         const queryParams = retour && retour !== '/' && !retour.startsWith('/login')
             ? {retour} : {};

@@ -5,3 +5,5 @@ SQLAlchemy==2.0.43
 python-multipart==0.0.20
 httpx==0.28.1
 PyMuPDF==1.26.4
+pywebpush==2.5.0
+tzdata==2026.6

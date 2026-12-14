@@ -35,8 +35,17 @@ connexion, on choisit ce qu'on veut réviser : grammaire ou conjugaison.
   d'accueil » (Safari : bouton Partager ; Chrome : menu ⋮) installe l'application
   avec son icône, en plein écran sans barre du navigateur
   (`client/public/manifest.webmanifest`, icônes dans `client/public/icons/`).
-  Pas de service worker : l'application a toujours besoin du réseau, et chaque
-  mise à jour est prise au lancement suivant.
+  Le service worker (`client/public/sw.js`) ne sert qu'aux notifications : il
+  n'intercepte aucune requête, donc l'application a toujours besoin du réseau et
+  chaque mise à jour est prise au lancement suivant.
+- **Rappels de révision** (menu du compte → *Rappels de révision*) : une
+  notification par jour à l'heure choisie, avec le nombre de cartes Anki à
+  revoir (grammaire et conjugaison) ; rien n'est envoyé s'il n'y a rien à revoir.
+  L'heure et le fuseau valent pour tous les appareils du compte ; chaque
+  appareil s'abonne à part, et se déconnecter le désabonne. Sur iPhone/iPad, il
+  faut l'application installée sur l'écran d'accueil (iOS 16.4 minimum). Les
+  envois sont faits par le service `notifications` (`server/notifier.py`, une
+  tournée par minute ; un rappel manqué part au plus tard 2 h après l'heure).
 - Les réponses écrites se corrigent par comparaison avec la réponse attendue,
   avec les boutons « Compter juste / Compter faux » pour une variante correcte.
 
@@ -84,7 +93,9 @@ docker-compose.local.yml up -d --build` (site sur http://localhost:8765).
 - Adapter dans `docker-compose.yml` le nom de domaine (règle Traefik) et le
   dossier des données sur l'hôte (`/home/alexandre/apps/revision-japonais/data`).
 - Toutes les données vivent dans le volume `data/` du serveur : base SQLite
-  (comptes, notions importées, progression), sauvegardes.
+  (comptes, notions importées, progression), sauvegardes, et la clé
+  `vapid.pem` qui signe les notifications (créée au premier démarrage ; la
+  perdre oblige chaque appareil à réactiver ses rappels).
 
 ### Variables d'environnement du serveur
 
@@ -93,6 +104,8 @@ docker-compose.local.yml up -d --build` (site sur http://localhost:8765).
 | `DATABASE_URL` | `sqlite:///data/japonais.db`  | Base de données                                        |
 | `CORS_ORIGINS` | `http://localhost:4200`       | Origines autorisées (vide en production : même domaine) |
 | `API_DOCS`     | (vide)                        | `1` : documentation de l'API sur `/docs` (développement) |
+| `VAPID_SUB`    | `mailto:admin@example.com`    | Contact transmis aux services de notification (URL du site en production) |
+| `VAPID_FICHIER`| `data/vapid.pem`              | Clé qui signe les notifications                        |
 
 ## Comptes
 

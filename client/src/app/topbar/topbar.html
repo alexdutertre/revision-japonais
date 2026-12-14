@@ -13,6 +13,7 @@
         @if (menuOuvert()) {
             <div class="user-menu" role="menu">
                 <p>Connecté en tant que <strong>{{ nom() }}</strong></p>
+                <a role="menuitem" routerLink="/rappels" (click)="menuOuvert.set(false)">Rappels de révision</a>
                 <a role="menuitem" routerLink="/compte" (click)="menuOuvert.set(false)">Changer le mot de passe</a>
                 <button role="menuitem" type="button" (click)="deconnexion()">Se déconnecter</button>
             </div>

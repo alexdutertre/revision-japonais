@@ -5,6 +5,21 @@ services:
     container_name: revision-japonais-server
     environment:
       - CORS_ORIGINS=
+      - VAPID_SUB=https://japonais.ezhbasheil.ddnsfree.com
+    volumes:
+      - /home/alexandre/apps/revision-japonais/data/:/app/data/
+    networks:
+      - proxy
+    restart: unless-stopped
+
+  # Rappels de révision (notifications) : même image que l'API, voir server/notifier.py
+  notifications:
+    build:
+      context: ./server
+    container_name: revision-japonais-notifications
+    command: ["python", "notifier.py"]
+    environment:
+      - VAPID_SUB=https://japonais.ezhbasheil.ddnsfree.com
     volumes:
       - /home/alexandre/apps/revision-japonais/data/:/app/data/
     networks:

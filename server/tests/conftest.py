@@ -14,13 +14,14 @@ import pytest
 _TMP = Path(tempfile.mkdtemp(prefix="japonais-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP / 'test.db'}"
 os.environ["CORS_ORIGINS"] = ""
+os.environ["VAPID_FICHIER"] = str(_TMP / "vapid.pem")
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import delete  # noqa: E402
 
 from api.v1.app import app  # noqa: E402
 from api.v1.auth import hacher_mot_de_passe  # noqa: E402
-from models import Jeton, Notion, Progression, Utilisateur, storage  # noqa: E402
+from models import Abonnement, Jeton, Notion, Progression, ReglageNotification, Utilisateur, storage  # noqa: E402
 
 FICHES = Path(__file__).resolve().parent / "fiches"
 MOT_DE_PASSE = "motdepasse"
@@ -30,7 +31,7 @@ MOT_DE_PASSE = "motdepasse"
 def base_propre():
     """Base vidée avant chaque test."""
     with storage._Session.begin() as session:
-        for cls in (Progression, Jeton, Utilisateur, Notion):
+        for cls in (Abonnement, ReglageNotification, Progression, Jeton, Utilisateur, Notion):
             session.execute(delete(cls))
     yield
 
