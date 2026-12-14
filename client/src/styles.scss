@@ -83,14 +83,16 @@ p.s { color: var(--mut); margin: 0 0 8px; font-size: 14px; }
 .fb b { color: var(--fg); }
 .big { font-size: 44px; font-weight: 700; margin: 6px 0; }
 
+// 16 px minimum dans les champs : en dessous, iOS zoome sur la page quand on en
+// touche un, et l'application installée (sans barre de Safari) reste zoomée.
 textarea, input.t, select.t, input.champ {
-  width: 100%; padding: 10px 12px; font: inherit; background: var(--card); color: var(--fg);
+  width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; background: var(--card); color: var(--fg);
   border: 1px solid var(--bd); border-radius: 10px;
 }
 input.t { font-size: 18px; padding: 12px; }
 textarea { min-height: 90px; }
 textarea.ut { font-size: 16px; min-height: 130px; }
-textarea.code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+textarea.code { font-family: ui-monospace, Menlo, monospace; }
 
 // Formulaires (connexion, compte, administration)
 .form-card { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 18px; margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
